@@ -93,17 +93,40 @@ footer small{display:block;margin-top:26px;font-size:12px;opacity:.65;max-width:
 .lb .nav{display:flex;justify-content:center;gap:14px;padding:12px 0 calc(16px + env(safe-area-inset-bottom));color:#fff;align-items:center;font-size:13px}
 .lb .nav .count{min-width:60px;text-align:center;opacity:.7;font-family:Plex,monospace}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1}}
+.cfgbig{display:grid;grid-template-columns:1.1fr .9fr;align-items:stretch;margin-top:22px;border-radius:24px;overflow:hidden;background:var(--green);color:#10230a;text-decoration:none;box-shadow:0 22px 50px -22px rgba(60,110,10,.65);transition:transform .25s,box-shadow .25s;touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,.08)}
+.cfgbig:hover,.cfgbig:focus-visible{transform:translateY(-3px);box-shadow:0 28px 60px -22px rgba(60,110,10,.8)}
+.cfgbig:active{transform:scale(.99)}
+.cfgbig .tx{padding:clamp(22px,4vw,40px);display:flex;flex-direction:column;justify-content:center}
+.cfgbig .k{font-family:Plex,monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#24440c}
+.cfgbig strong{display:block;font-size:clamp(32px,6.4vw,60px);font-weight:800;letter-spacing:-.03em;line-height:1;margin-top:10px}
+.cfgbig p{font-size:clamp(16px,2vw,19px);margin-top:12px;color:#1c3a08;font-weight:600;max-width:460px}
+.cfgbig .go{display:inline-flex;align-items:center;gap:12px;margin-top:22px;background:#10230a;color:#fff;font-weight:800;font-size:clamp(17px,2.2vw,20px);padding:18px 26px;border-radius:999px;align-self:flex-start}
+.cfgbig .go svg{width:22px;height:22px;fill:#fff}
+.cfgbig .ph{position:relative;min-height:260px;background:#1b1d20}
+.cfgbig .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cfgbig .ph span{position:absolute;left:14px;bottom:14px;background:rgba(0,0,0,.55);color:#fff;font-family:Plex,monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.cfgsub{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.cfgsub a{font-weight:700;font-size:15px;color:var(--blue);background:#fff;border:1px solid var(--line);border-radius:999px;padding:12px 18px;text-decoration:none;min-height:46px;display:inline-flex;align-items:center}
+.hcfg{font-weight:800;font-size:14px;background:var(--green);color:#10230a;text-decoration:none;padding:10px 16px;border-radius:999px;margin-right:12px;white-space:nowrap}
+@media(max-width:760px){.cfgbig{grid-template-columns:1fr}.cfgbig .ph{order:-1;min-height:0;aspect-ratio:16/9}.cfgbig .go{align-self:stretch;justify-content:center}.dist{display:none}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a href="#" aria-label="Oplà – torna all'inizio"><img src="assets/opla_color.png" alt="Oplà"></a>
-  <div class="dist">Distribuito da<br><b>Bosello Centro Expò Casa</b></div>
+  <div style="display:flex;align-items:center"><a class="hcfg" href="presentazione/#configuratore">Configura</a><div class="dist">Distribuito da<br><b>Bosello Centro Expò Casa</b></div></div>
 </div></header>
 
 <main class="wrap">
-  <section class="hero">
-    <div class="eyebrow">Oplà · La casa che si apre</div>
+  <section class="hero" style="padding-top:22px">
+    <a class="cfgbig" href="presentazione/#configuratore" aria-label="Configura la tua Oplà e richiedi il preventivo">
+      <div class="tx"><span class="k">Configuratore online</span><strong>Configura la tua Oplà</strong>
+        <p>Scegli versione, colori, finiture e optional: ricevi il tuo preventivo personalizzato.</p>
+        <span class="go">Inizia la configurazione <svg viewBox="0 0 24 24"><path d="M5 11h11.2l-4.6-4.6L13 5l7 7-7 7-1.4-1.4 4.6-4.6H5z"/></svg></span></div>
+      <div class="ph"><img src="assets/config_luxury.jpg" alt="Oplà Versione Luxury"><span>Oplà 37 m² · da 16.000 € + IVA*</span></div>
+    </a>
+    <div class="cfgsub"><a href="presentazione/">Sfoglia la presentazione interattiva</a><a href="presentazione/OPLA_Brochure_Commerciale_Digital.pdf">Scarica la brochure PDF</a><a href="#grid">Guarda i video ↓</a></div>
+    <div class="eyebrow" style="margin-top:38px">Oplà · La casa che si apre</div>
     <h1>Scopri Oplà<br>in <span>video</span>.</h1>
     <p class="lead">Gli interni, le configurazioni e il sistema di apertura della casa modulare espandibile. Tocca un video per guardarlo a schermo intero.</p>
     <div class="stats" id="stats"></div>
@@ -118,6 +141,7 @@ footer small{display:block;margin-top:26px;font-size:12px;opacity:.65;max-width:
     <h2>La tua Oplà inizia da qui.</h2>
     <p>Vieni in showroom, scopri le configurazioni disponibili e richiedi il tuo preventivo personalizzato.</p>
     <div class="btns">
+      <a class="btn g" href="presentazione/#configuratore" style="font-size:17px">Configura la tua Oplà →</a>
       <a class="btn g" href="https://wa.me/393356529853?text=Ciao%2C%20ho%20visto%20i%20video%20di%20Opl%C3%A0%20e%20vorrei%20maggiori%20informazioni." target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Scrivici su WhatsApp</a>
       <a class="btn w" href="tel:+390931744090"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>Chiama lo showroom</a>
       <a class="btn o" href="https://www.bosellocasa.it" target="_blank" rel="noopener">www.bosellocasa.it</a>
@@ -132,7 +156,7 @@ footer small{display:block;margin-top:26px;font-size:12px;opacity:.65;max-width:
     <div><h3>Contatti</h3><a href="tel:+390931744090">Tel. +39 0931 744090</a><br><a href="tel:+393356529853">Cell. +39 335 652 9853</a><br><a href="mailto:alessandro.bosello@oasibosello.it">alessandro.bosello@oasibosello.it</a></div>
     <div><h3>Orari showroom</h3>Dal lunedì al sabato<br>9:00–13:00 · 16:00–20:00</div>
   </div>
-  <small>OPLÀ – La casa che si apre. Distribuito da Bosello Centro Expò Casa. Immagini, video, colori e configurazioni sono indicativi. Trasporto, montaggio, allacciamenti esterni e pratiche burocratiche e autorizzative sono esclusi, salvo diverse condizioni concordate nel preventivo.</small>
+  <small>OPLÀ – La casa che si apre. Distribuito da Bosello Centro Expò Casa. Immagini, video, colori e configurazioni sono indicativi. *Prezzo variabile in base alle personalizzazioni richieste. Trasporto, montaggio, allacci e pratiche burocratiche sono esclusi, salvo diverse condizioni concordate nel preventivo.</small>
 </div></footer>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Riproduzione video">
