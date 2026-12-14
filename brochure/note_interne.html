@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><style>
+@font-face{font-family:Manrope;src:url(file:///home/claude/work/site/assets/manrope-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Manrope;src:url(file:///home/claude/work/site/assets/manrope-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Manrope;src:url(file:///home/claude/work/site/assets/manrope-latin-800-normal.woff2);font-weight:800}
+@page{size:A4;margin:16mm 16mm 18mm}
+body{font-family:Manrope,sans-serif;font-size:9.6pt;line-height:1.5;color:#24272B}
+h1{font-size:19pt;color:#21428F;font-weight:800;margin:0 0 2mm}
+h2{font-size:12pt;color:#21428F;margin:7mm 0 2mm;font-weight:800;border-bottom:.4mm solid #8CCB3A;padding-bottom:1mm}
+.sub{color:#6E7278;margin-bottom:5mm}
+.warn{background:#FFF4E5;border-left:1mm solid #E8A33D;padding:2.5mm 4mm;margin:3mm 0}
+table{border-collapse:collapse;width:100%;font-size:8.6pt;margin-top:2mm}
+td,th{border-bottom:.25mm solid #DDD5C6;padding:1.6mm 1.5mm;vertical-align:top;text-align:left}
+th{background:#F2EEE6;font-weight:700}
+ul{margin:1mm 0 1mm 5mm;padding:0} li{margin:.8mm 0}
+code{font-size:8.4pt;background:#F2EEE6;padding:0 1mm}
+</style></head><body>
+<h1>Oplà – Note interne di progetto</h1>
+<div class="sub">Documento di lavoro riservato a Bosello Srl · non destinato ai clienti · revisione v2 · 12 dicembre 2026</div>
+<div class="warn"><b>Da leggere prima della stampa.</b> Come richiesto nel prompt di revisione, la v2 mostra il prezzo <b>"A partire da 16.000 € + IVA*"</b> con la nota "*Prezzo variabile in base alle personalizzazioni richieste". La dicitura "+ IVA" è stata aggiunta in base all'audio 3 ("16.000 euro più IVA più trasporto"); il trasporto è già indicato tra gli esclusi. Se il prezzo va mostrato IVA inclusa, basta togliere "+ IVA". Le voci qui sotto vanno verificate con la documentazione tecnica del produttore prima della pubblicazione.</div>
+<h2>0. Modifiche della revisione v2 (12/12/2026)</h2>
+<ul>
+<li><b>Copertina</b>: foto reale della Versione Luxury (foto 1), ingrandita (super-risoluzione ×4), scontornata e composta su sfondo neutro premium con riflesso e ombra. Rimane una foto di prodotto ritoccata, non un render.</li>
+<li><b>Due configurazioni</b>: Versione Luxury (foto 1) e Versione Standard (foto 2) in brochure (p. 2–3) e nell'HTML (schede a tab, selettore nel modello 3D e nel configuratore).</li>
+<li><b>Copertura</b>: tutti i render e il modello 3D rifatti con falde laterali inclinate verso l'esterno (≈3°), parallele, pareti di testata trapezoidali. Pendenza ricavata dalla foto frontale reale (≈2°, resa a 3° per leggibilità).</li>
+<li><b>Terminologia</b>: "cucina living" e "superficie calpestabile". Eliminati "circa", "nominale", "indicativa".</li>
+<li><b>Tetto in pannello coibentato EPS 55 mm</b> aggiunto a infografica (punto 10), dettagli costruttivi e hotspot HTML.</li>
+<li><b>Planimetria</b>: ruotata con l'ingresso in basso e freccia "INGRESSO"; layout B/C/D ingranditi; eliminata la frase sul catalogo originale. Nota: "ruotare verso sinistra" (antiorario) avrebbe portato l'ingresso in alto; è stata applicata la rotazione oraria di 90° per rispettare il requisito "ingresso rivolto verso il basso".</li>
+<li><b>Colori struttura</b>: solo Bianco, Nero, Antracite. <b>Rivestimenti</b>: solo Bianco, Finitura legno scuro, Finitura legno chiaro, Antracite, più "Altre finiture su richiesta". Eliminati effetto pietra e finiture bagno "effetto resina".</li>
+<li><b>Pagina Incluso/Escluso/Optional/Prezzo</b> riscritta a blocchi A–D con icone e le note obbligatorie (D.M. 37/2008, platea in cemento).</li>
+<li><b>Foto reali</b> della casa in stabilimento (bagno, mobile cucina, porte, cucina living, camera), migliorate (livelli, bilanciamento, nitidezza) ed etichettate "Foto reale".</li>
+</ul>
+
+<h2>1. Informazioni tecniche da confermare</h2>
+<table><tr><th style="width:30%">Voce</th><th>Situazione</th><th style="width:22%">Azione</th></tr>
+<tr><td>Altezza esterna e interna del modello 37 m²</td><td>Il catalogo Oplà non le riporta per il modello standard (p. 9 cita versioni con altezza interna di 2,40 m). La brochure del concorrente indica 2,48 m esterni, ma non è riferibile a Oplà. In brochure è scritto "secondo versione".</td><td>Chiedere le altezze al produttore e aggiornare la pagina 2.</td></tr>
+<tr><td>Dimensioni 5,90 × 6,42 m (aperta) e 5,90 × 2,25 m (chiusa)</td><td>Ricavate dalle piante quotate del catalogo Oplà, p. 6 (modulo da 20 piedi: 5900 × 6420 mm, modulo centrale 2250 mm). Il concorrente indica 5,90 × 6,20 / 6,26 m: dato non usato.</td><td>Confermare sulla scheda del lotto in arrivo.</td></tr>
+<tr><td>Superficie calpestabile 37 m²</td><td>Indicata come "superficie calpestabile" su richiesta esplicita del prompt v2. Attenzione: l'ingombro lordo da aperta è 5,90 × 6,42 ≈ 37,9 m²; la superficie netta interna, tolte pareti e tramezzi, è verosimilmente inferiore a 37 m².</td><td><b>Verificare</b> sul progetto esecutivo prima della stampa definitiva.</td></tr>
+<tr><td>Tetto in pannello coibentato EPS 55 mm</td><td>Dato fornito da Bosello nel prompt v2; non presente nel catalogo Oplà.</td><td>Allegare la scheda tecnica.</td></tr>
+<tr><td>Dotazioni incluse (predisposizioni idraulica, fognaria, elettrica; quadro, prese, luci, plafoniere, porte, zanzariere, bagno arredato, mobile cucina con top)</td><td>Elenco fornito da Bosello nel prompt v2, riportato senza aggiunte. Elettrodomestici esclusi.</td><td>Confermare con la distinta del lotto.</td></tr>
+<tr><td>Pavimento SPC di serie</td><td>Il catalogo (p. 32) indica <b>PVC di serie</b> e SPC come opzione (pp. 29–31). Come da direttive, la brochure riporta SPC nella configurazione commerciale.</td><td>Confermare che il lotto da 37 m² sia fornito con SPC.</td></tr>
+<tr><td>Coibentazione EPS 70 mm, doppia impermeabilizzazione, taglio termico, vetri Stop Sol, zanzariere</td><td>Dichiarazioni fornite da Bosello. Il catalogo conferma solo "pannello di serie in EPS" (p. 24), senza spessore.</td><td>Allegare schede tecniche e certificazioni prima della pubblicazione.</td></tr>
+<tr><td>Conformità degli impianti</td><td>In v2 si parla di "predisposizioni". Gli allacci sono esclusi e la brochure indica che vanno eseguiti da installatore abilitato con dichiarazione di conformità (D.M. 37/2008). Non è dichiarata alcuna certificazione del prodotto.</td><td>Verificare dichiarazioni disponibili.</td></tr>
+<tr><td>Specchio LED 60 cm, cucina, bagno di serie</td><td>Specchio LED 60 cm confermato a p. 39. Mobili cucina e piani in marmo senza "OPZIONE" (pp. 56, 58). Lo scaldacqua è opzione (p. 49) e non è indicato come incluso.</td><td>Verificare la distinta di fornitura del lotto.</td></tr>
+<tr><td>Peso 3.000 kg, consegna 4–5 mesi</td><td>Dati Bosello, riferiti solo al modello da 37 m².</td><td>—</td></tr>
+<tr><td>Modelli da 50–55 m², 70 m² e su due livelli</td><td>Presentati solo come possibilità, senza schede, misure o distribuzioni. I render "soluzioni più ampie" sono puramente illustrativi (moduli allungati).</td><td>Non attribuire dati tecnici finché non sono disponibili.</td></tr>
+<tr><td>Rivestimenti murali (4 tinte)</td><td>Campioni: Bianco = lamiera grigio chiaro 7042 (catalogo p. 13); legno scuro e legno chiaro = pannelli WPC del catalogo; Antracite = tinta unita. Le varianti sono render sulla Versione Standard.</td><td>Verificare le disponibilità.</td></tr>
+<tr><td>Numero WhatsApp</td><td>+39 335 652 9853, confermato attivo da Giorgio. Il QR di p. 11 e i pulsanti HTML lo usano.</td><td>—</td></tr>
+</table>
+
+<h2>2. Incongruenze rilevate tra i documenti</h2>
+<ul>
+<li>PVC (catalogo) contro SPC (direttive Bosello): prevale SPC, come indicato.</li>
+<li>Larghezza da aperta: 6,42 m (catalogo Oplà) contro 6,20–6,26 m (brochure concorrente). Usato il dato Oplà.</li>
+<li>Nel catalogo le misure parziali della pianta (3020 + 2320 mm) non coincidono esattamente con il totale di 5900 mm. La pianta è stata ridisegnata con le quote del catalogo, in scala indicativa.</li>
+<li>Prezzo: le prime direttive (e l'audio 1) escludevano i prezzi; il prompt v2 li richiede esplicitamente. Prevale il prompt v2.</li>
+</ul>
+
+<h2>3. Provenienza delle immagini, diritti e distinzione foto/render</h2>
+<table><tr><th style="width:30%">Immagini</th><th>Origine</th><th style="width:24%">Tipo · diritti</th></tr>
+<tr><td>Copertina v2, schede Versione Luxury / Standard, retro</td><td>Foto 1 e foto 2 fornite da Giorgio, ingrandite, scontornate e ricomposte su sfondo sintetico (cielo, alberi sfocati, pavimento, riflesso). La casa non è stata alterata nella forma.</td><td>Foto di prodotto ritoccata. Verificare che le foto siano utilizzabili commercialmente.</td></tr>
+<tr><td>Foto reali degli interni (bagno, cucina, porte, camera, cucina living)</td><td>Foto WhatsApp della cartella "versione luxury e standard", scattate in stabilimento. Ritocco: livelli, bilanciamento del bianco, nitidezza.</td><td>Foto reale · etichettate "Foto reale".</td></tr>
+<tr><td>Viste esterne aperta/chiusa, sequenza di apertura, infografica, varianti di finitura e colore, vista dall'alto, interni, soluzioni più ampie, fotovoltaico</td><td>Render originali realizzati per questo progetto con un modello 3D costruito sulle quote del catalogo Oplà (Blender/Cycles). Ambientazione e arredi sono illustrativi.</td><td>Render · uso libero per Bosello. Sempre etichettati "Render illustrativo".</td></tr>
+<tr><td>Campioni di finiture, piante alternative, configurazioni su due livelli, foto di accessori (riscaldamento, terrazze, vetrate, coperture, illuminazione, smart, WPC, cucina outdoor, piscina), foto reali di bagno e cucina</td><td>Estratte dal "Catalogo_Opla_Accessori_Bosello" fornito da Bosello.</td><td>Foto di prodotto del produttore. Verificare che la licenza d'uso commerciale copra la brochure.</td></tr>
+<tr><td>Video della pagina QR</td><td>Cartella "VIDEO CASE" fornita da Bosello (16 video unici). Sono riprese in stabilimento, non installazioni eseguite da Bosello; la pagina lo dichiara.</td><td>Verificare l'autorizzazione del produttore alla pubblicazione online.</td></tr>
+<tr><td>"Expandable-Container-House-Interior-1-Square-1.jpg" e immagini della cartella STEP</td><td>Immagini di terzi trovate online; fonte e licenza sconosciute.</td><td><b>Non utilizzate.</b> Usate solo come riferimento per il meccanismo di apertura.</td></tr>
+<tr><td>Loghi Oplà e Bosello</td><td>Estratti dal catalogo originale.</td><td>Marchi di proprietà.</td></tr>
+</table>
+<p>Non sono state usate immagini web di produttori terzi. Nessuna foto di terzi è presentata come installazione Bosello.</p>
+
+<h2>4. Pagina video pubblica e QR code</h2>
+<ul>
+<li>URL: <code>https://opla.bosellocasa.net/</code>. È ospitata su GitHub Pages, repository pubblico <code>giorgiobosello-dev/opla-video-prefabHouse-page</code>, branch <code>main</code>.</li>
+<li>Verifica dell'11/12/2026: accesso anonimo riuscito; 16 video e 16 anteprime rispondono HTTP 200; riproduzione testata in vista smartphone.</li>
+<li><b>Non rinominare né eliminare il repository</b>: il QR stampato smetterebbe di funzionare.</li>
+<li>Duplicati: 8 coppie identiche byte per byte; 4 coppie (394, 396, 403, 408) differiscono per 2–9 byte di metadati, con contenuto video identico. Video ricompressi in H.264 (max 1280 px, CRF 26, AAC 96 kbps, faststart), da ~210 a ~91 MB.</li>
+<li>Per il dominio Bosello: in GitHub (Settings → Pages → Custom domain) inserire ad esempio <code>video.bosellocasa.it</code> e creare presso il gestore DNS un record CNAME verso <code>giorgiobosello-dev.github.io</code>. Il QR già stampato continua a funzionare grazie al reindirizzamento di GitHub; per le ristampe si può rigenerare con il nuovo indirizzo.</li>
+</ul>
+
+<h2>5. Limiti del progetto</h2>
+<ul>
+<li>Le foto 1 e 2 hanno risoluzione d'origine bassa (1245 × 732 e 1640 × 839 px). Sono state ingrandite con un modello di super-risoluzione: in stampa a piena pagina la resa è buona, ma per una tiratura importante si consiglia uno scatto professionale della casa in arrivo.</li>
+<li>Le immagini ambientate e gli interni arredati restano render 3D, etichettati come tali.</li>
+<li>Le foto del catalogo hanno una risoluzione limitata e sono usate solo in formato piccolo.</li>
+<li>Le altezze non sono indicate (vedi punto 1) e le quote di porte e finestre interne non sono documentate, tranne le finestre da 930 mm e la finestra del bagno da 500 mm.</li>
+<li>Il modello 3D interattivo è semplificato: rappresenta fedelmente la sequenza e le cerniere, non i dettagli costruttivi.</li>
+</ul>
+</body></html>

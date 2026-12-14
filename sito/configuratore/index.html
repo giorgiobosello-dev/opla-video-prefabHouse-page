@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Configuratore 3D Oplà – Progetta la tua casa modulare | Bosello Centro Expò Casa</title>
+<meta name="description" content="Configura la tua Oplà in 3D: dimensione, versione Standard o Luxury, colori della struttura, rivestimenti, pavimenti SPC, layout, bagno, cucina e optional. Cammina negli interni e richiedi il preventivo.">
+<meta name="robots" content="%ROBOTS%">
+<link rel="canonical" href="https://opla.bosellocasa.net/configuratore/">
+<meta property="og:title" content="Configuratore 3D Oplà"><meta property="og:description" content="Progetta la tua casa modulare espandibile in tempo reale e richiedi il preventivo."><meta property="og:image" content="https://opla.bosellocasa.net/og-opla.jpg">
+<meta name="theme-color" content="#0A0B0D">
+<link rel="icon" href="../favicon.png">
+<script>window.SITE_ROOT = '../';</script>
+</head>
+<body class="cfg-page">
+<div class="brand-trans" aria-hidden="true"><i></i><i></i><b><img src="../img/opla_white_payoff.png" alt=""></b></div>
+<header class="nav solid dark-nav cfg-nav">
+  <div class="wrap">
+    <a class="logo" href="../" data-trans aria-label="Torna alla home Oplà"><img class="l-light" src="../img/opla_white_payoff.png" alt="Oplà" width="150" height="65"></a>
+    <ol class="cfg-progress" id="cfg-progress" aria-label="Fasi del configuratore"></ol>
+    <div class="nav-cta"><a class="btn btn-lime" href="#riepilogo" id="nav-quote">Preventivo</a></div>
+  </div>
+</header>
+
+<main class="cfg" id="main">
+  <section class="cfg-view" aria-label="Anteprima 3D della tua Oplà">
+    <div class="stage-slot cfg-stage" id="slot-cfg" data-interactive>
+      <div class="fallback"><picture><img src="../img/render-open-1600.webp" alt="Oplà (render illustrativo)"></picture></div>
+      <span class="loader3d">Caricamento del modello 3D…</span>
+    </div>
+    <div class="view-top">
+      <div class="seg" role="tablist" aria-label="Vista"><button class="chip" role="tab" aria-selected="true" data-mode="exterior">Esterno</button><button class="chip" role="tab" aria-selected="false" data-mode="interior">Entra in casa</button></div>
+    </div>
+    <div class="view-bottom">
+      <div class="rooms" id="rooms" hidden role="group" aria-label="Spostati negli ambienti"></div>
+      <div class="ext-tools" id="ext-tools">
+        <div class="seg mood" role="group" aria-label="Luce"><button class="chip" aria-pressed="true" data-mood="giorno">Giorno</button><button class="chip" aria-pressed="false" data-mood="tramonto">Tramonto</button><button class="chip" aria-pressed="false" data-mood="sera">Sera</button></div>
+        <button class="chip" id="cfg-rot" aria-pressed="true">Rotazione</button>
+        <button class="chip" id="cfg-open" aria-pressed="true">Aperta</button>
+        <a class="chip ar-btn" id="cfg-ar" href="#" hidden><span class="l-long">Vedi nel tuo spazio </span>(AR)</a>
+      </div>
+      <p class="view-hint mono" id="view-hint">Trascina per ruotare</p>
+    </div>
+    <span class="tag" id="view-tag">Modello 3D illustrativo</span>
+    <div class="cfg-notice" id="cfg-notice" hidden></div>
+  </section>
+
+  <section class="cfg-panel" aria-label="Opzioni di configurazione">
+    <div class="steps" id="steps"></div>
+    <div class="cfg-foot">
+      <div class="cf-price"><span class="mono">Oplà 37 m²</span><b>da 16.000 € + IVA*</b></div>
+      <div class="cf-nav"><button class="btn btn-ghost" id="prev">Indietro</button><button class="btn btn-lime" id="next">Avanti <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="../src/js/config.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "opla-sito",
+  "version": "1.0.0",
+  "description": "Opl\u00e0 \u2013 La casa che si apre \u00b7 sito opla.bosellocasa.net (Vite multi-pagina + Three.js)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:anteprima": "OPLA_STAGING=1 vite build",
+    "preview": "vite preview",
+    "images": "node tools/images.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "vite": "^6.4.6",
+    "sharp": "^0.35.6"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "jspdf": "^4.2.1",
+    "three": "^0.187.0"
+  },
+  "private": true
+}
