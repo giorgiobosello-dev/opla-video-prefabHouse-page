@@ -1,4 +1,4 @@
-# Oplà – La casa che si apre · sito opla.bosellocasa.net
+# Oplà – La casa che si apre · sito www.oplacasa.it
 
 Documento di passaggio per Claude Code. Riassume il lavoro fatto con Giorgio (Bosello Centro Expò Casa)
 in una lunga chat su claude.ai, dicembre 2026. Rispondi a Giorgio **in italiano**, in modo semplice:
@@ -24,9 +24,12 @@ Repo pubblica `giorgiobosello-dev/opla-video-prefabHouse-page`.
 - Branch di backup: `backup-v2-2026-12-12`, `backup-sito-prima-del-2.0` (sito prima del 2.0). Non cancellarli.
 
 ## Regole da rispettare (concordate con Giorgio)
-- **Non** rinominare/cancellare la repo, **non** disattivare GitHub Pages, **non** toccare `CNAME`:
-  il QR stampato sulle brochure punta a https://opla.bosellocasa.net/.
-- DNS su Aruba (CNAME `opla` → giorgiobosello-dev.github.io e TXT di verifica GitHub): non modificarli.
+- **Non** rinominare/cancellare la repo, **non** disattivare GitHub Pages, **non** toccare `CNAME` (`www.oplacasa.it`).
+- Dominio (dal 16/12/2026): **www.oplacasa.it** (Aruba, intestato Bosello S.R.L.). DNS di oplacasa.it su Aruba:
+  4 record A `@` → 185.199.108/109/110/111.153 (GitHub Pages) e CNAME `www` → giorgiobosello-dev.github.io.
+  Il vecchio indirizzo **opla.bosellocasa.net** (stampato nei QR delle brochure) deve restare un **redirect**
+  verso https://www.oplacasa.it (pannello Aruba di bosellocasa.net → "Redirect e sottodomini"): non eliminarlo.
+- Non modificare inutilmente i DNS.
 - Mai inserire password/credenziali al posto di Giorgio: gli accessi (GitHub, Google, Aruba) li fa lui.
 - La repo è **pubblica**: niente dati dei clienti, niente ID del Foglio Google, niente segreti.
   Le richieste dei clienti finiscono solo nel Foglio Google di Giorgio.
@@ -76,7 +79,7 @@ cd sito && npm ci
 npm run dev                 # sviluppo locale
 npm run build               # build definitiva in sito/dist
 npm run build:anteprima     # build con noindex
-cd .. && scripts/pubblica.sh anteprima   # → https://opla.bosellocasa.net/anteprima/
+cd .. && scripts/pubblica.sh anteprima   # → https://www.oplacasa.it/anteprima/
 scripts/pubblica.sh sito "messaggio"     # → radice del sito (solo su richiesta di Giorgio)
 ```
 `pubblica.sh` lavora in un worktree temporaneo di `origin/main`, conserva CNAME/video/poster/PDF,
@@ -138,7 +141,8 @@ la prova su un iPhone vero resta consigliata (il papà di Giorgio usa un iPhone)
 1. Brochure commerciale (PDF stampa/digitale), presentazione HTML, pagina video pubblica con QR.
 2. Revisione v2 (12/12): copertina con logo grande, "Distribuito da: Bosello Centro Expò Casa", foto reali
    negli interni, ali inclinate 5° in tutte le illustrazioni, prezzi e incluso/escluso, tetto EPS 55.
-3. Configuratore collegato a Google Sheets via Apps Script; dominio opla.bosellocasa.net su GitHub Pages.
+3. Configuratore collegato a Google Sheets via Apps Script; dominio opla.bosellocasa.net su GitHub Pages
+   (dal 16/12/2026 spostato su www.oplacasa.it; il vecchio indirizzo reindirizza al nuovo).
 4. MASTER PROMPT "Oplà Digital Experience 2.0" (27 sezioni): nuovo sito completo, pubblicato in radice il 12/12.
 5. Correzioni 12/12 sera: interni più nitidi e colori riconoscibili, scorrimento libero sopra il 3D,
    confronto di serie/arredato riparato, ottimizzazione iPhone, invio configurazione come azione principale.

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /anteprima/
-Sitemap: https://opla.bosellocasa.net/sitemap.xml
+Sitemap: https://www.oplacasa.it/sitemap.xml

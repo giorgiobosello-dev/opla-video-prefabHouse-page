@@ -1,4 +1,4 @@
-# Oplà – codice sorgente del sito opla.bosellocasa.net
+# Oplà – codice sorgente del sito www.oplacasa.it
 
 Questo branch (`sorgente`) contiene il codice del sito, gli script del modello 3D, del trailer e della brochure.
 Il sito pubblicato si trova nei branch `main` / `gh-pages`.

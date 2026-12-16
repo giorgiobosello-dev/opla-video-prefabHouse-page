@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pubblica il sito Oplà su GitHub Pages (opla.bosellocasa.net).
+# Pubblica il sito Oplà su GitHub Pages (www.oplacasa.it).
 #
 #   scripts/pubblica.sh anteprima   -> build "noindex" in /anteprima/ (per far vedere le modifiche a Giorgio)
 #   scripts/pubblica.sh sito        -> build definitiva nella radice del sito (solo se Giorgio lo ha chiesto)
@@ -38,10 +38,10 @@ else
 fi
 
 cd "$WT"
-grep -qx "opla.bosellocasa.net" CNAME || { echo "ERRORE: CNAME modificato – mi fermo"; exit 1; }
+grep -qx "www.oplacasa.it" CNAME || { echo "ERRORE: CNAME diverso da www.oplacasa.it – mi fermo"; exit 1; }
 git add -A
 if git diff --cached --quiet; then echo "Nessuna modifica da pubblicare."; exit 0; fi
 git commit -qm "${2:-$MSG}"
 git push -q origin HEAD:main
 git push -q origin HEAD:gh-pages
-echo "Pubblicato ($MODE). GitHub Pages aggiorna in ~1 minuto: https://opla.bosellocasa.net/$([[ $MODE == anteprima ]] && echo anteprima/)"
+echo "Pubblicato ($MODE). GitHub Pages aggiorna in ~1 minuto: https://www.oplacasa.it/$([[ $MODE == anteprima ]] && echo anteprima/)"
