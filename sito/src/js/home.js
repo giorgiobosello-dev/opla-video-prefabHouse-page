@@ -248,7 +248,7 @@ $$('#opts-mosaic a[data-trans]').forEach(a => a.addEventListener('click', e => {
 
 // ---------- 13 cinema
 const trailer = VIDEOS.find(v => v.hero);
-$('#cin-hero').innerHTML = `<button class="cin-main" aria-label="Guarda lo spot di Oplà"><img src="${thumb(trailer)}" alt="" loading="lazy"><span class="cin-play">${icon('play')}</span><span class="cin-cap"><span class="mono">Spot · ${trailer.dur}</span><b>${trailer.t}</b></span></button>`;
+$('#cin-hero').innerHTML = `<button class="cin-main" ><img src="${thumb(trailer)}" alt="" loading="lazy"><span class="cin-play">${icon('play')}</span><span class="cin-cap"><span class="mono">Spot · ${trailer.dur}</span><b>${trailer.t}</b></span></button>`;
 $('#cin-hero .cin-main').addEventListener('click', () => openPlayer(VIDEOS, VIDEOS.indexOf(trailer)));
 const featured = ['apertura', 'trailer', '389', '404', '394', '408', '409', '390'].map(id => VIDEOS.find(v => v.id === id));
 $('#cin-rail').innerHTML = featured.map(v => `<button class="cin-it" data-id="${v.id}"><span class="ci-img"><img src="${thumb(v)}" alt="" loading="lazy"><span class="ci-d mono">${v.dur}</span></span><b>${v.t}</b></button>`).join('');

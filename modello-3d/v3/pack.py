@@ -15,6 +15,8 @@ def fin(im,w=None,grain=True,sharp=.45,gr=True):
     b=cv2.GaussianBlur(a,(0,0),1.1); a=cv2.addWeighted(a,1+sharp,b,-sharp,0)
     if grain: h,ww=a.shape[:2]; g=GR if ww<=1700 else cv2.resize(GR,(ww,h))[...,None]; a=np.clip(a.astype(np.float32)+g[:h,:ww],0,255).astype(np.uint8)
     return Image.fromarray(a)
+def eg(im,t):
+    a=np.asarray(im.convert('RGB')); k=float(np.clip((t-.45)/.35,0,1)); return Image.fromarray(cv2.addWeighted(grade(a),1-k,a,k,0))
 def sv(im,p,q): os.makedirs(os.path.dirname(p),exist_ok=True); im.save(p,quality=q,method=5)
 # apertura
 F=sorted(glob.glob(R+'anim/c*.png')); E=sorted(glob.glob(R+'enter51/e*.png')); E=E if len(E)==51 else sorted(glob.glob(R+'enter/e*.png'))
@@ -36,7 +38,7 @@ if F:
         pl=Image.open(R+'anim/plate.png'); sv(fin(pl,W,False),f'{A}{d}/plate.webp',q+6)
         cw=round(W*.82)
         for i,f in have.items(): sv(fin(Image.open(f),cw,False),f'{A}{d}/c{i:03d}.webp',q)
-        for i,f in enumerate(E): sv(fin(Image.open(f),1440 if d=='d' else 860,False,.35),f'{A}{d}/e{i:03d}.webp',q-2)
+        for i,f in enumerate(E): sv(fin(eg(Image.open(f),i/max(1,len(E)-1)),1440 if d=='d' else 860,False,.35,False),f'{A}{d}/e{i:03d}.webp',q-2)
         for m in ('tramonto','notte'):
             p=R+f'out/campagna-{m}.png'
             if os.path.exists(p): sv(fin(Image.open(p),W,False),f'{A}{d}/{m}.webp',q+6)

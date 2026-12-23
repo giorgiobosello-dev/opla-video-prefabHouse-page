@@ -14,14 +14,14 @@ async function load3d() {
   ready = (async () => {
     mod = await import('./stage.js'); if (!mod.webglAvailable()) throw new Error('no webgl');
     const c = loadConfig(); stage = new mod.Stage({ version: 'luxury' }); await stage.init(); window.__stage = stage;
-    stage.attach($('#slot-xp'), { controls: true, autoRotate: !reduced, camera: cam(), target: [0, 1.05, 0], minDistance: 5, maxDistance: 26 });
+    stage.attach($('#slot-xp'), { controls: true, autoRotate: !reduced, camera: cam(), target: [0, 1.05, 0], minDistance: 5, maxDistance: 34 });
     stage.setLook({ ...mod.VERSION_DEFAULTS.luxury, floor: 'medio', ...(c.frame ? { frame: c.frame, clad: c.clad, floor: c.floor } : {}) });
     await stage.setScenery(true); stage.setVisible(body.dataset.mode === '3d'); setLight('giorno', true); fin(); setupAR();
     stage.on('interact', () => $('#xp-hint').classList.add('gone')); return stage;
   })().catch(e => { console.warn(e); $('.loader3d').textContent = 'Il 3D non è disponibile su questo dispositivo: esplora le ambientazioni.'; ready = null; return null; });
   return ready;
 }
-const cam = () => { const a = innerWidth / innerHeight, k = a > 1.4 ? 1 : a > .8 ? 1.25 : 1.5; return [-9.6 * k, 2.6 * k, 7.4 * k]; };
+const cam = () => { const a = innerWidth / innerHeight, k = a > 1.4 ? 1 : a > .8 ? 1.3 : 2; return [-9.6 * k, 2.6 * k, 7.4 * k]; };
 function mode(m) {
   body.dataset.mode = m; $$('[data-mode]', $('.xp-top')).forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m)); Sound.whoosh(); stopCine();
   if (m === '3d') load3d().then(s => s && s.setVisible(true)); else { stage && stage.setVisible(false); if (amb) Sound.scene(...amb.state); }
@@ -30,7 +30,7 @@ $$('.xp-top [data-mode]').forEach(b => b.addEventListener('click', () => mode(b.
 function press(sel, fn) { $$(sel).forEach(b => b.setAttribute('aria-pressed', fn(b))); }
 async function setView(v) {
   const s = await load3d(); if (!s) return; view = v; press('[data-v]', b => b.dataset.v === v); rooms.hidden = v !== 'dentro'; $('#xp-walk').hidden = v !== 'dentro'; s.setSection(v === 'sezione');
-  $('#xp-hint').textContent = v === 'dentro' ? 'Trascina per guardarti intorno, frecce o pulsante per camminare' : v === 'sezione' ? 'La casa tagliata a metà, per vedere come è distribuita' : 'Trascina per girare intorno alla casa'; $('#xp-hint').classList.remove('gone');
+  $('#xp-hint').textContent = v === 'dentro' ? (matchMedia('(pointer: coarse)').matches ? 'Trascina per guardarti intorno, tieni premuta la freccia per camminare' : 'Trascina per guardarti intorno, usa le frecce per camminare') : v === 'sezione' ? 'La casa tagliata a metà, per vedere come è distribuita' : 'Trascina per girare intorno alla casa'; $('#xp-hint').classList.remove('gone');
   if (v === 'dentro') { openTo(4); await s.setInteriorMode(true); room('living', 0); Sound.scene('interno'); return; }
   await s.setInteriorMode(false); setLight(light, true); Sound.scene('campagna', light === 'sera' ? 'notte' : light); s.setRoofOff(v === 'alto');
   if (v === 'alto') { openTo(4); s.autoRotate = false; s.flyTo([0.01, innerWidth > innerHeight ? 15.5 : 20, 1.6], [0, 0, 0.55], 1.4); }

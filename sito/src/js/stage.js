@@ -456,9 +456,9 @@ export class Stage {
       this.camera.fov = 72; this.camera.near = 0.03; this.camera.updateProjectionMatrix();
       // interior profile: neutral tone mapping keeps colours true (no bleached whites), softer fill light,
       // sunlight entering from the windows gives contrast and depth
-      this.renderer.toneMapping = THREE.NeutralToneMapping; this.renderer.toneMappingExposure = 0.9;
+      this.renderer.toneMapping = THREE.NeutralToneMapping; this.renderer.toneMappingExposure = 0.8;
       if (this.baseEnv) this.scene.environment = this.baseEnv;
-      this.scene.environmentIntensity = 0.33; this.hemi.intensity = 0.17;
+      this.scene.environmentIntensity = 0.25; this.hemi.intensity = 0.11;
       this.sun.intensity = this.mood === 'sera' ? 0 : 2.4;
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.maxDpr)); this.resize();
       this._interiorLights(true);

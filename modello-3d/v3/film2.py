@@ -7,7 +7,7 @@ pl=grade(cv2.cvtColor(cv2.imread('anim/plate.png'),cv2.COLOR_BGR2RGB)); x0,y0=ro
 A=[]
 for i in range(72):
     c=grade(cv2.cvtColor(cv2.imread(f'anim/c{i:03d}.png'),cv2.COLOR_BGR2RGB)); f=pl.copy(); f[y0:y0+ch,x0:x0+cw]=cv2.resize(c,(cw,ch),interpolation=cv2.INTER_CUBIC); A.append(f)
-E=[rd(p) for p in sorted(glob.glob('enter51/e*.png'))]; T=rd('out/campagna-tramonto.png'); N=rd('out/campagna-notte.png')
+E=[cv2.resize(np.asarray(eg(Image.open(p),i/50)),(W,H),interpolation=cv2.INTER_CUBIC) for i,p in enumerate(sorted(glob.glob('enter51/e*.png')))]; T=rd('out/campagna-tramonto.png'); N=rd('out/campagna-notte.png')
 dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); gx,gy=np.meshgrid(np.arange(W,dtype=np.float32),np.arange(H,dtype=np.float32))
 cache={}
 def flow(S,i):
@@ -48,7 +48,7 @@ math_c=lambda p:np.cos((p+1)*np.pi/4); math_s=lambda p:np.sin((p+1)*np.pi/4)
 def tone(f,d,a=.01,ty='sin',slide=1.):
     t=np.arange(int(d*sr))/sr; ph=2*np.pi*f*(t if slide==1 else d*(slide**(t/d)-1)/np.log(slide)); w=np.sin(ph) if ty=='sin' else 2/np.pi*np.arcsin(np.sin(ph)); return w*np.minimum(t/a,1)*np.exp(-t*5/d)
 def felt(m,t,g,pan=0):
-    f=hz(m); add(tone(f,3.4,.018)+.3*tone(f*2.001,1.8,.014)+.09*tone(f*3.003,.9),t,g,pan,.6)
+    f=hz(m); add(tone(f,3.4,.018),t,g,pan,.6); add(tone(f*2.001,1.8,.014),t,.3*g,pan,.6); add(tone(f*3.003,.9),t,.09*g,pan,.6)
 def lp(x,fc):
     X=np.fft.rfft(x); fr=np.fft.rfftfreq(len(x),1/sr); return np.fft.irfft(X/(1+(fr/fc)**4)**.5,len(x))
 def pad(ms,t,d,g):
