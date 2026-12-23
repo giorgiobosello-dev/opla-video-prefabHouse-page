@@ -41,19 +41,19 @@ def conifer_src():
         while z<9.3:
             r=(9.6-z)*.225*R.uniform(.85,1.1)+.08; nb=int(6+r*2.5); a0=R.uniform(0,6.28)
             for i in range(nb):
-                a=a0+6.283*i/nb+R.normal(0,.13); L_=r*R.uniform(.75,1.1); d=np.array([math.cos(a),math.sin(a),0]); ns=max(5,int(L_*17))
+                a=a0+6.283*i/nb+R.normal(0,.13); L_=r*R.uniform(.75,1.1); d=np.array([math.cos(a),math.sin(a),0]); ns=max(6,int(L_*21))
                 for j in range(ns):
                     t=(j+1)/ns; c=np.array([0,0,z])+d*L_*t+np.array([0,0,-.34*L_*t*t+.10*L_*t]); sp=.30*(1.15-t*.8)*min(1,.6+r)
                     for sgn in (-1,1):
-                        V,F=blade(sp*1.1,.105,.55,2); P.append((V@rotm((R.uniform(-.3,.3),1.35,0)).T@rotm((0,R.uniform(-.1,.35),a+sgn*R.uniform(.45,1.0))).T+c,F,0,R.random()))
-            z+=.15+.08*R.random()
+                        V,F=blade(sp*1.35,.15,.7,2); P.append((V@rotm((R.uniform(-.3,.3),1.35,0)).T@rotm((0,R.uniform(-.1,.35),a+sgn*R.uniform(.45,1.0))).T+c,F,0,R.random()))
+            z+=.125+.06*R.random()
         out.append(bake(f'con{k}',P,[m,mb],False))
     return out
 def montagna(mood):
     def ridge(x,y,s,seed): return np.clip(1-np.abs(hnoise(x,y,s,seed,5)),.02,1)
     def hf(x,y):
         r=np.hypot(x,y); z=-.04+hnoise(x,y,45,2,3)*np.clip((r-14)/60,0,1)*1.6+np.clip((r-60)/220,0,1)**1.4*26*(.6+.5*hnoise(x,y,150,5,3))
-        k=np.clip((x-420)/1700,0,1)**1.15; return z+k*(470*ridge(x,y,900,7)**1.7+120*hnoise(x,y,210,8,5)*np.clip(k*3,0,1))
+        k=np.clip((x-420)/1700,0,1)**1.15; return z+k*(400*np.clip(.62+.42*hnoise(x,y,1500,7,3),.05,1.2)+150*ridge(x,y,620,17)**1.25+26*hnoise(x,y,130,8,4)*np.clip(k*3,0,1))
     g=G('alpi'); p=g.geo('Position'); s=g.sep(p); nz=g.sep(g.geo('Normal'))[2]; n=g.noise(p,.35,6,.6); f=g.noise(p,14,5,.7); big=g.noise(p,.018,6,.65)
     grass=g.ramp(g.math('ADD',g.math('MULTIPLY',n,.6),g.math('MULTIPLY',f,.4)),[(.35,(.055,.085,.022)),(.62,(.115,.15,.045))]); forest=(.018,.034,.016,1); rock=g.ramp(big,[(.35,(.14,.135,.135)),(.65,(.30,.285,.275))])
     c=g.mix(g.math('SMOOTHSTEP' if False else 'DIVIDE',g.math('SUBTRACT',g.math('ADD',s[2],g.math('MULTIPLY',big,60.)),48.),14.,clamp=True),grass,forest)
@@ -91,8 +91,8 @@ def cypress_src():
     R=np.random.default_rng(13); m=leafmat('cipr',(.022,.042,.016),(.05,.075,.03),.12,.55); out=[]
     for k in range(2):
         P=[(*stick((0,0,0),(0,0,1.),.11,.10,8),0,.1)]
-        for i in range(9000):
-            z=.35+7.2*R.beta(1.15,1.35); r=.62*math.sin(math.pi*min(1,max(.02,(z+.7)/8.6)))**.75*(1 if z<4 else max(.05,(7.9-z)/3.9)**.8); a=R.uniform(0,6.28); rr=r*(.82+.22*R.random())*(1+.10*math.sin(a*5+z*2)); V,F=blade(R.uniform(.12,.24),.035,.25,1)
+        for i in range(30000):
+            z=.35+7.2*R.beta(1.15,1.35); r=.62*math.sin(math.pi*min(1,max(.02,(z+.7)/8.6)))**.75*(1 if z<4 else max(.05,(7.9-z)/3.9)**.8); a=R.uniform(0,6.28); rr=r*(.90+.16*R.random())*(1+.09*math.sin(a*5+z*2)+.05*math.sin(a*11-z*7)); V,F=blade(R.uniform(.10,.22),.040,.35,1)
             P.append((V@rotm((0,R.uniform(.1,.55),a)).T+np.array([rr*math.cos(a),rr*math.sin(a),z]),F,0,R.random()))
         out.append(bake(f'cip{k}',P,[m],False))
     return out
@@ -110,7 +110,7 @@ def giardino(mood):
     for i,h in enumerate([(10.2,10.9,-13,9.4,1.7),(-5,10.9,9.4,10.1,1.7)]): p,q,s=hedge(*h,seed=i); P+=p;Q+=q;S+=s
     scatter('siepi',P,Q,S,np.random.default_rng(1).integers(0,4,len(P)),src('bosso',box_leaf))
     scatter('cipressi',[(12.4,y,0) for y in (-11,-8.2,-5.4,5.2,7.6)]+[(x,11.6,0) for x in (-1.5,1.2,3.9,6.6,9.3)],[(0,0,i*1.1) for i in range(10)],[.95+.12*math.sin(i*2.3) for i in range(10)],[i%2 for i in range(10)],src('cipressi',cypress_src))
-    for (x,y) in [(12.4,y) for y in (-11,-8.2,-5.4,5.2,7.6)]+[(x,11.6) for x in (-1.5,1.2,3.9,6.6,9.3)]: lathe('cip_n',[(0,.3),(.34,.5),(.50,2.2),(.50,3.6),(.36,5.6),(.14,7.0),(0,7.7)],simple('cip_n',(.008,.014,.006),1.),(x,y,0),None,16)
+    for (x,y) in [(12.4,y) for y in (-11,-8.2,-5.4,5.2,7.6)]+[(x,11.6) for x in (-1.5,1.2,3.9,6.6,9.3)]: lathe('cip_n',[(0,.3),(.28,.5),(.42,2.2),(.42,3.6),(.28,5.4),(.08,6.6),(0,7.0)],simple('cip_n',(.008,.014,.006),1.),(x,y,0),None,16)
     # bordura fiorita e ulivo ornamentale
     plants('lv','lav',lavender,[(9.6,-4.6+i*.48,-.02,1.1) for i in range(18)]+[(-3.2+i*.5,5.25,-.02,1.05) for i in range(20)],4); plants('st','t_stipa',tufts('stipa'),[(9.1,-6+i*.55,-.02,1.) for i in range(10)],5)
     olive('u0',(8.4,-2.9,-.03),8,.95,.5,4200,1.1); olive('u1',(-1.2,7.4,-.03),17,1.05,0,4200,1.1)

@@ -83,7 +83,7 @@ export const Sound = {
   subscribe(f) { subs.add(f); f(on); },
   async toggle(v = !on) {
     if (v === on) return; if (!C) init(); if (C.state !== 'running') await C.resume();
-    on = v; out.gain.cancelScheduledValues(now()); out.gain.setTargetAtTime(on ? 0.9 : 0, now(), on ? 0.5 : 0.15);
+    on = v; out.gain.cancelScheduledValues(now()); out.gain.setTargetAtTime(on ? 2.1 : 0, now(), on ? 0.5 : 0.15);
     if (on) { setLayers(); this.logo(); clearInterval(sched); setTimeout(() => { if (on) { bar(); sched = setInterval(() => { if (!document.hidden) bar(); }, 8000); } }, 2600); } else { clearInterval(sched); this.mech(0); }
     subs.forEach(f => f(on));
   },

@@ -13,7 +13,7 @@ const SLOPE = 5 * Math.PI / 180;
 const CENTER_X = 2.87;                       // centre of the open house along x (metres)
 
 export const FRAME_COLORS = { bianco: 0xdcdcd7, nero: 0x141516, antracite: 0x2c2f33 };
-export const CLADDINGS = { bianco: 'clad_white', legno_chiaro: 'clad_teak', legno_scuro: 'clad_hero', antracite: 'clad_anthracite',
+export const CLADDINGS = { bianco: 'clad_white', legno_chiaro: 'clad_v3_legno_chiaro', legno_scuro: 'clad_v3_legno_scuro', antracite: 'clad_anthracite',
   // esempi di "altre finiture su richiesta"
   noce: 'clad_noce', ebano: 'clad_ebano', acero: 'clad_acero', pietra_chiara: 'clad_pietra_chiara', pietra_antracite: 'clad_pietra_antracite' };
 export const WALLS = { bianco: 0xECE9E2, perla: 0xD9D9D4, tortora: 0xCBBFAF, salvia: 0xBFC8B4, sabbia: 0xE3D6BE };

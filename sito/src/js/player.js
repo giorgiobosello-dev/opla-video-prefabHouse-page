@@ -5,7 +5,7 @@ import { VIDEO_CATS } from './data.js';
 
 export const VIDEO_BASE = '/video/';                 // the existing public video folder (QR-linked site)
 export const thumb = v => `${ROOT}img/v/${v.id}.webp`;
-export const src = v => `${VIDEO_BASE}${v.file}.mp4`;
+export const src = v => v.url ? ROOT + v.url : `${VIDEO_BASE}${v.file}.mp4`;
 const fmt = s => { if (!isFinite(s)) return '0:00'; const m = Math.floor(s / 60), x = Math.floor(s % 60); return `${m}:${String(x).padStart(2, '0')}`; };
 
 let el, vid, list = [], idx = 0, hideT;

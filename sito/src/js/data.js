@@ -93,7 +93,9 @@ export const FAQ = [
 
 // Videoteca: classificazione basata sul contenuto reale di ogni file (duplicati già esclusi).
 export const VIDEOS = [
-  { id: 'trailer', file: 'opla_trailer', t: 'Oplà – il trailer', d: 'Montaggio di riprese reali della casa: esterni, apertura, cucina e bagno.', cats: ['presentazione'], dur: '0:42', v: false, hero: true },
+  { id: 'spot', url: 'film/opla-spot.mp4', t: 'Tramonto nel vigneto', d: 'Lo spot di Oplà. Ambientazione illustrativa creata digitalmente dalla foto del prodotto.', cats: ['presentazione'], dur: '0:15', v: false, hero: true },
+  { id: 'apertura', url: 'film/opla-apertura.mp4', t: 'La casa che si apre', d: 'Da chiusa ad aperta, fino a entrare in casa. Render illustrativo dal modello in scala.', cats: ['presentazione', 'apertura'], dur: '0:25', v: false },
+  { id: 'trailer', file: 'opla_trailer', t: 'Oplà dal vero', d: 'Montaggio di riprese reali della casa: esterni, apertura, cucina e bagno.', cats: ['presentazione'], dur: '0:42', v: false },
   { id: '389', file: 'opla_389', t: 'Facciate vetrate e rivestimento effetto legno', d: 'Giro esterno in stabilimento: struttura nera, grandi vetrate e pannelli effetto legno.', cats: ['presentazione', 'esterni'], dur: '1:01' },
   { id: '404', file: 'opla_404', t: 'Rivestimento effetto legno e portafinestre', d: 'Una Oplà con rivestimento effetto legno e porte vetrate aperte.', cats: ['presentazione', 'esterni'], dur: '0:19' },
   { id: '409', file: 'opla_409', t: 'Configurazione di trasporto', d: 'Il modulo chiuso, così come viaggia prima dell’apertura.', cats: ['apertura'], dur: '1:03', v: true },

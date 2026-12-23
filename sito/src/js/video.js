@@ -7,8 +7,8 @@ import { openPlayer, thumb } from './player.js';
 initCommon();
 $$('[data-wa]').forEach(a => a.href = waLink('Ciao, ho visto i video di Oplà e vorrei informazioni.'));
 const tr = VIDEOS.find(v => v.hero);
-$('#vt-main').innerHTML = `<button class="vt-feature" aria-label="Guarda il trailer di Oplà"><img src="${thumb(tr)}" alt=""><span class="vt-play">${icon('play')}</span><span class="vt-cap"><span class="mono">Trailer · ${tr.dur}</span><b>${tr.t}</b><small>${tr.d}</small></span></button>`;
-$('.vt-feature').onclick = () => openPlayer(VIDEOS, 0);
+$('#vt-main').innerHTML = `<button class="vt-feature" aria-label="Guarda lo spot di Oplà"><img src="${thumb(tr)}" alt=""><span class="vt-play">${icon('play')}</span><span class="vt-cap"><span class="mono">Spot · ${tr.dur}</span><b>${tr.t}</b><small>${tr.d}</small></span></button>`;
+$('.vt-feature').onclick = () => openPlayer(VIDEOS, VIDEOS.indexOf(tr));
 const cats = VIDEO_CATS.filter(([k]) => VIDEOS.some(v => v.cats.includes(k)));   // no empty categories
 let cur = 'all';
 $('#vt-filters').innerHTML = `<button class="chip" role="tab" aria-selected="true" data-c="all">Tutti <small>${VIDEOS.length}</small></button>` + cats.map(([k, t]) => `<button class="chip" role="tab" aria-selected="false" data-c="${k}">${t} <small>${VIDEOS.filter(v => v.cats.includes(k)).length}</small></button>`).join('');

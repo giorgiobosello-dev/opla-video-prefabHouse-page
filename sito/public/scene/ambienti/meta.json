@@ -1,1 +1,1 @@
-{"list": {"campagna": ["notte", "tramonto"]}, "start": ["campagna", "tramonto"]}
+{"list": {"campagna": ["giorno", "notte", "tramonto"], "giardino": ["giorno", "notte"], "mare": ["notte", "tramonto"], "montagna": ["giorno", "notte"]}, "start": ["campagna", "tramonto"]}

@@ -1,6 +1,6 @@
 import sys,time,os; sys.path.insert(0,'/home/claude/work/v3')
 import amb as A; from env import *; import house as HO
-a=dict(x.split('=') for x in sys.argv[sys.argv.index('--')+1:]); reset(); E=26; OUT='/home/claude/work/v3/enter'; os.makedirs(OUT,exist_ok=True)
+a=dict(x.split('=') for x in sys.argv[sys.argv.index('--')+1:]); reset(); E=int(a.get('E',26)); OUT=a.get('od','/home/claude/work/v3/enter'); os.makedirs(OUT,exist_ok=True)
 h,ex=A.build('campagna','notte',doors=(0,0)); K=[(0,(-8.8,-7.0,2.2),(2.5,.05,1.18),34),(.22,(-8.2,-3.6,1.85),(1.6,0,1.25),32),(.45,(-5.6,-.85,1.62),(1.8,.05,1.30),29),(.66,(-2.7,-.05,1.55),(2.4,.25,1.25),25),(.84,(-.25,.10,1.52),(3.0,1.15,1.12),22),(1.,(.75,.12,1.48),(3.7,2.05,1.02),21)]
 def ip(t,c):
     ks=[k[0] for k in K]; v=np.array([np.atleast_1d(np.array(k[c],float)) for k in K]); i=min(len(K)-2,max(0,np.searchsorted(ks,t,'right')-1)); u=(t-ks[i])/(ks[i+1]-ks[i]); m=lambda j: (v[min(j+1,len(v)-1)]-v[max(j-1,0)])/(ks[min(j+1,len(v)-1)]-ks[max(j-1,0)]) if 0<j<len(v)-1 else 0*v[0]
