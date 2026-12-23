@@ -1,8 +1,10 @@
 import '../css/base.css';
 import '../css/home.css';
 import { $, $$, ROOT, reduced, initCommon, pic, imgUrl, icon, track, loadConfig, saveConfig, waLink, initLeadForm, leadFormHTML } from './common.js';
-import { PHASES, SPECS, ROOMS, OPTIONALS, INCLUDED, EXCLUDED, FAQ, VIDEOS, VERSIONS, CONTACT } from './data.js';
+import { SPECS, ROOMS, OPTIONALS, INCLUDED, EXCLUDED, FAQ, VIDEOS, VERSIONS, CONTACT } from './data.js';
 import { openPlayer, thumb } from './player.js';
+import { Sound, bindSoundButtons } from './audio.js';
+import { initOpening } from './opening.js';
 import planSvg from '../plan.svg?raw';
 
 initCommon();
@@ -13,6 +15,29 @@ const hero = $('.hero');
 requestAnimationFrame(() => document.body.classList.add('ready'));
 setTimeout(() => hero.classList.add('intro-done'), reduced ? 0 : 1500);
 $('.hero-t').classList.add('in');
+
+// ---------- spot iniziale: gira in continuo, non si ferma mai
+const film = $('#film');
+if (!reduced && !(navigator.connection && navigator.connection.saveData)) {
+  const pick = () => innerWidth / innerHeight < 0.8 ? 'spot-m.mp4' : (innerWidth * Math.min(devicePixelRatio || 1, 2) > 1500 ? 'spot-1080.mp4' : 'spot-720.mp4');
+  let cur = ''; const setSrc = () => { const f = pick(); if (f !== cur) { cur = f; film.src = ROOT + 'film/' + f; film.load(); play(); } };
+  let inView = true; const play = () => { if (inView && !document.hidden) { const p = film.play(); p && p.catch(() => { }); } };
+  film.muted = true; film.defaultMuted = true;
+  film.addEventListener('playing', () => hero.classList.add('film-on'), { once: true });
+  ['pause', 'ended', 'stalled', 'suspend', 'canplay'].forEach(e => film.addEventListener(e, () => setTimeout(() => film.paused && play(), 60)));
+  film.addEventListener('ended', () => { film.currentTime = 0; play(); });
+  document.addEventListener('visibilitychange', play); addEventListener('pageshow', play); addEventListener('focus', play);
+  ['touchstart', 'pointerdown', 'scroll'].forEach(e => addEventListener(e, play, { passive: true, once: true })); // iPhone in risparmio energetico
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; inView ? play() : film.pause(); }, { threshold: 0.02 }).observe(hero);
+  addEventListener('resize', () => { clearTimeout(setSrc._t); setSrc._t = setTimeout(setSrc, 400); });
+  if (document.readyState === 'complete') setSrc(); else { addEventListener('load', setSrc, { once: true }); setTimeout(setSrc, 1200); }
+}
+bindSoundButtons();
+initOpening($('#apertura'));
+{ // nelle scene a tutto schermo la barra dei contatti si fa da parte (il pulsante resta nel menu)
+  const cov = new Set(), io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? cov.add(e.target) : cov.delete(e.target)); document.body.classList.toggle('scene', cov.size > 0); Sound.duck(!cov.size); }, { rootMargin: '-49% 0px -49% 0px' });
+  io.observe($('#apertura'));
+}
 
 // ---------- WhatsApp links
 const waText = 'Ciao, vorrei informazioni su Oplà – La casa che si apre.';
@@ -89,54 +114,6 @@ function updateAR() {
   } else a.hidden = true;
   a.onclick = () => track('ar_open', { version: exploreVer });
 }
-
-// ---------- 04 scrollytelling: the house opens while you scroll
-const story = $('#apertura'), sNum = $('#story-num'), sTitle = $('#story-title'), sText = $('#story-text'), sProg = $('#story-prog');
-const sNav = $('.story-nav');
-PHASES.forEach((p, i) => sNav.insertAdjacentHTML('beforeend', `<button class="chip" data-i="${i}" aria-label="Fase ${p[0]}: ${p[1]}">${p[0]}</button>`));
-let storyPhase = -1, storyT = 0;
-function storyProgress() {
-  const r = story.getBoundingClientRect(), total = story.offsetHeight - innerHeight;
-  return Math.min(1, Math.max(0, -r.top / Math.max(1, total)));
-}
-function setPhase(i) {
-  if (i === storyPhase) return; storyPhase = i;
-  const p = PHASES[i];
-  sNum.textContent = p[0]; sTitle.textContent = p[1]; sText.textContent = p[2];
-  $$('.story-steps', story).forEach(el => { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); });
-  $$('button', sNav).forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-}
-const CAM_A = [-8.5, 2.4, -9.5], CAM_B = [-11, 6.5, -7.5], CAM_C = [-9.5, 3.1, 8.5];
-function storyCam(p) {
-  // closed side view -> high three-quarter while opening -> emotional front view at the end
-  const lerp3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
-  if (p < 0.6) return lerp3(CAM_A, CAM_B, p / 0.6);
-  return lerp3(CAM_B, CAM_C, (p - 0.6) / 0.4);
-}
-slots.push({
-  el: $('#slot-story'),
-  preset: () => ({ controls: false, autoRotate: false, camera: storyCam(storyProgress()), target: [0, 1.1, 0], duration: 0.6 }),
-  onEnter: () => { stage.setSplit(null); stage.setRoofOff(false); stage.setFurniture(true); stage.setExploded(0); stage.house.rotation.y = 0; stage.blob.rotation.z = 0; stage.setVersion('luxury').then(() => { stage.setLook(stageMod.VERSION_DEFAULTS.luxury); updateStory(true); }); },
-});
-let storyRaf = 0;
-function updateStory(force) {
-  const p = storyProgress();
-  const t = Math.min(4, Math.max(0, (p - 0.04) / 0.86 * 4));
-  sProg.style.transform = `scaleX(${p})`;
-  setPhase(Math.min(4, Math.floor(t + 0.08)));
-  if (stage && stage.slot === $('#slot-story')) {
-    if (force || Math.abs(t - storyT) > 0.001) { stage.setOpen(t); }
-    const c = storyCam(p); stage.camera.position.set(...c); stage.controls.target.set(0, 1.1 + p * 0.2, 0); stage.camera.lookAt(stage.controls.target); stage.dirty = true;
-  }
-  storyT = t;
-}
-addEventListener('scroll', () => { if (!storyRaf) storyRaf = requestAnimationFrame(() => { storyRaf = 0; const r = story.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) updateStory(); }); }, { passive: true });
-$$('button', sNav).forEach(b => b.addEventListener('click', () => {
-  const i = +b.dataset.i, total = story.offsetHeight - innerHeight;
-  const p = 0.04 + (i / 4) * 0.86 * (i === 4 ? 1.02 : 1) + 0.005;
-  scrollTo({ top: story.offsetTop + p * total, behavior: reduced ? 'auto' : 'smooth' });
-}));
-setPhase(0);
 
 // ---------- 05 Standard / Luxury
 let ver = 'luxury';

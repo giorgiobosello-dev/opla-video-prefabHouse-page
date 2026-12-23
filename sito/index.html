@@ -13,7 +13,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A0B0D">
 <link rel="icon" href="./favicon.png">
-<link rel="preload" as="image" href="./img/hero-lux-1600.webp" imagesrcset="./img/hero-lux-960.webp 960w, ./img/hero-lux-1600.webp 1600w, ./img/hero-lux-2400.webp 2400w" imagesizes="100vw" media="(min-aspect-ratio: 4/5)">
+<link rel="preload" as="image" href="./film/poster.webp" media="(min-aspect-ratio: 4/5)">
+<link rel="preload" as="image" href="./film/poster-m.webp" media="(max-aspect-ratio: 4/5)">
 <link rel="preload" as="font" type="font/woff2" href="./fonts/manrope-latin-800-normal.woff2" crossorigin>
 <script>window.SITE_ROOT = './';</script>
 <script type="application/ld+json">
@@ -41,12 +42,8 @@
 <!-- 01 — Apertura cinematografica -->
 <section class="hero" id="top" aria-label="Oplà – La casa che si apre">
   <div class="hero-media">
-    <picture>
-      <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset="./img/hero-lux-m-720.avif 720w, ./img/hero-lux-m-1100.avif 1100w" sizes="100vw">
-      <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcset="./img/hero-lux-m-720.webp 720w, ./img/hero-lux-m-1100.webp 1100w" sizes="100vw">
-      <source type="image/avif" srcset="./img/hero-lux-960.avif 960w, ./img/hero-lux-1600.avif 1600w, ./img/hero-lux-2400.avif 2400w" sizes="100vw">
-      <img src="./img/hero-lux-1600.webp" srcset="./img/hero-lux-960.webp 960w, ./img/hero-lux-1600.webp 1600w, ./img/hero-lux-2400.webp 2400w" sizes="100vw" width="2400" height="1600" alt="Oplà Luxury: struttura nera, grandi vetrate nere e rivestimento effetto legno" fetchpriority="high">
-    </picture>
+    <picture class="hero-poster"><source media="(max-aspect-ratio: 4/5)" type="image/webp" srcset="./film/poster-m.webp"><img src="./film/poster.webp" width="1920" height="1080" alt="Oplà al tramonto in un vigneto: struttura nera, facciata tutta vetrata e fianco in doghe di legno chiaro (ambientazione illustrativa)" fetchpriority="high"></picture>
+    <video id="film" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>
   </div>
   <div class="hero-shade"></div>
   <div class="intro" aria-hidden="true"><img src="./img/opla_white_payoff.png" alt=""></div>
@@ -65,7 +62,7 @@
   <div class="wrap hero-foot">
     <p>Distribuito da <b>Bosello Centro Expò Casa</b></p>
     <a class="scroll-cue" href="#esplora" aria-label="Scorri verso il basso"><span></span></a>
-    <p class="small hero-note">Foto di prodotto, versione Luxury · *Prezzo variabile in base alle personalizzazioni</p>
+    <p class="small hero-note">Ambientazione illustrativa creata digitalmente · *Prezzo variabile in base alle personalizzazioni</p>
   </div>
 </section>
 
@@ -118,24 +115,26 @@
 </section>
 
 <!-- 04 — Scrollytelling apertura -->
-<section class="story dark" id="apertura" aria-labelledby="apertura-t">
-  <div class="story-pin">
-    <div class="stage-slot story-stage" id="slot-story">
-      <div class="fallback">${PIC:render-closed:Oplà chiusa per il trasporto (render illustrativo)}</div>
-      <span class="loader3d">Caricamento…</span>
-    </div>
-    <div class="story-ui wrap">
-      <div class="story-head"><p class="kicker">Come si apre</p><h2 class="h3" id="apertura-t">Cinque passaggi. Una casa.</h2></div>
-      <div class="story-steps" aria-live="polite">
-        <span class="story-num mono-big" id="story-num">01</span>
-        <div class="story-copy"><h3 id="story-title">Configurazione di trasporto</h3><p id="story-text">Il modulo chiuso viaggia compatto e viene posizionato sulla platea in cemento predisposta.</p></div>
+<section class="opening" id="apertura" aria-labelledby="apertura-t">
+  <div class="op-pin">
+    <canvas class="op-canvas" role="img" aria-label="Sequenza illustrativa: Oplà passa dalla configurazione chiusa a quella aperta, si illumina e si entra in casa"></canvas>
+    <div class="op-shade" aria-hidden="true"></div>
+    <div class="op-load" aria-hidden="true"><i></i></div>
+    <div class="wrap op-ui">
+      <h2 class="sr" id="apertura-t">Guarda Oplà aprirsi</h2>
+      <div class="op-copy in" aria-live="polite"><span class="op-n mono">01</span><h3>Compatta.</h3><p class="op-d"></p></div>
+      <div class="op-dock">
+        <button class="btn btn-lime op-play"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span class="op-pl">Guarda l’apertura</span></button>
+        <div class="op-dots" role="group" aria-label="Fasi dell’apertura"></div>
+        <button class="snd" data-sound aria-pressed="false"><span class="snd-l">Attiva l’audio</span></button>
       </div>
-      <div class="story-nav" role="group" aria-label="Fasi dell’apertura"></div>
-      <div class="story-bar"><i id="story-prog"></i></div>
+      <div class="op-bar"><i></i></div>
     </div>
+    <span class="tag op-tag">Render illustrativo dal modello in scala</span>
   </div>
-  <div class="story-track" aria-hidden="true"></div>
-  <p class="sr">Sequenza illustrativa; non sostituisce le istruzioni tecniche di installazione del produttore.</p>
+  <div class="op-track" aria-hidden="true"></div>
+  <p class="sr">Sequenza illustrativa: non sostituisce le istruzioni tecniche di installazione del produttore. Arredi d’esempio non inclusi.</p>
+  <div class="op-static">${PIC:real-front:Oplà aperta in stabilimento, foto reale}</div>
 </section>
 
 <!-- 05 — Standard / Luxury -->

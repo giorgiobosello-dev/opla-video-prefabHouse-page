@@ -154,3 +154,9 @@ la prova su un iPhone vero resta consigliata (il papà di Giorgio usa un iPhone)
 - Realtà aumentata solo su dispositivi compatibili (iOS Quick Look, Android ARCore).
 - Prestazioni (LCP/INP/CLS) non ancora misurate con Lighthouse.
 - Il file ZIP di consegna della brochure v2 è vecchio rispetto all'ultima versione.
+
+
+## Aggiornamento 23/12/2026
+Giorgio ha scartato la homepage "Oplà 2.0" (branch `sviluppo-opla-2.0`, conservato). Vale il sito classico, branch `sito-con-apertura`, con due sole aggiunte:
+video del vigneto come sfondo iniziale (`public/film`) e sequenza fotorealistica "La casa che si apre" al posto del vecchio scorrimento 3D (`opening.js`, `audio.js`, `public/scene/apertura`).
+In produzione solo con il suo ok: `scripts/pubblica.sh sito`.
