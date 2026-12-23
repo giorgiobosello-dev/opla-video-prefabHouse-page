@@ -1,0 +1,17 @@
+import sys,time; sys.path.insert(0,'/home/claude/work/v3')
+from env import *
+reset(); t=time.time()
+sky(10,200,.10)
+olive('u1',(0,0,0),seed=3,age=1.35,twigs=5200)
+olive('u2',(5.5,3,0),seed=8,age=1.1,twigs=4200)
+drywall((-3,4.6,0),(9,5.4,0),.8,.45,2)
+plants('lv','lav',lavender,[(-2.4+i*.42,-1.6+.1*math.sin(i),0,1.2) for i in range(7)],4)
+plants('ro','ros',rosemary,[(1.6+i*.6,-1.5+.1*math.sin(i),0,1.2) for i in range(4)],3)
+plants('ag','aga',agave_src,[(4.4,-1.6,.02,1.)],2)
+plants('st','t_stipa',tufts('stipa'),[(5.6,-1.3,0,1.1),(6.1,-1.6,0,1.)],5)
+hf=lambda x,y:0*x
+terrain('t',400,240,lambda x,y:hnoise(x,y,60,1,4)*np.clip((np.hypot(x,y)-14)/80,0,1)**1.3*14,soil())
+field('g1','secca',9000,(-6,10),(-5,9),[],.6,1.3,seed=1,clump=-.1); field('g2','verde',5000,(-6,10),(-5,9),[],.5,1.,seed=2,clump=.1)
+paving(-6,10,-4.6,-2.6,.03)
+camera((1.2,-8.2,1.5),(1.6,0,1.35),32); setup(1300,740,40,'/tmp/env1.png',.3)
+print('B',time.time()-t); bpy.ops.render.render(write_still=True); print('T',time.time()-t)

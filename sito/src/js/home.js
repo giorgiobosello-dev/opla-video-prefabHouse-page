@@ -3,6 +3,9 @@ import '../css/home.css';
 import { $, $$, ROOT, reduced, initCommon, pic, imgUrl, icon, track, loadConfig, saveConfig, waLink, initLeadForm, leadFormHTML } from './common.js';
 import { PHASES, SPECS, ROOMS, OPTIONALS, INCLUDED, EXCLUDED, FAQ, VIDEOS, VERSIONS, CONTACT } from './data.js';
 import { openPlayer, thumb } from './player.js';
+import { Sound, bindSoundButtons } from './audio.js';
+import { initOpening } from './opening.js';
+import { initAmbienti } from './ambienti.js';
 import planSvg from '../plan.svg?raw';
 
 initCommon();
@@ -13,6 +16,26 @@ const hero = $('.hero');
 requestAnimationFrame(() => document.body.classList.add('ready'));
 setTimeout(() => hero.classList.add('intro-done'), reduced ? 0 : 1500);
 $('.hero-t').classList.add('in');
+bindSoundButtons();
+
+// ---------- spot iniziale: gira in continuo, non si ferma mai
+const film = $('#film');
+if (!reduced && !(navigator.connection && navigator.connection.saveData)) {
+  const pick = () => innerWidth / innerHeight < 0.8 ? 'spot-m.mp4' : (innerWidth * Math.min(devicePixelRatio || 1, 2) > 1500 ? 'spot-1080.mp4' : 'spot-720.mp4');
+  let cur = ''; const setSrc = () => { const f = pick(); if (f !== cur) { cur = f; film.src = ROOT + 'film/' + f; film.load(); play(); } };
+  let inView = true; const play = () => { if (inView && !document.hidden) { const p = film.play(); p && p.catch(() => { }); } };
+  film.muted = true; film.defaultMuted = true;
+  film.addEventListener('playing', () => hero.classList.add('film-on'), { once: true });
+  ['pause', 'ended', 'stalled', 'suspend', 'canplay'].forEach(e => film.addEventListener(e, () => setTimeout(() => film.paused && play(), 60)));
+  film.addEventListener('ended', () => { film.currentTime = 0; play(); });
+  document.addEventListener('visibilitychange', play); addEventListener('pageshow', play); addEventListener('focus', play);
+  ['touchstart', 'pointerdown', 'scroll'].forEach(e => addEventListener(e, play, { passive: true, once: true })); // iPhone in risparmio energetico
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; inView ? play() : film.pause(); }, { threshold: 0.02 }).observe(hero);
+  addEventListener('resize', () => { clearTimeout(setSrc._t); setSrc._t = setTimeout(setSrc, 400); });
+  if (document.readyState === 'complete') setSrc(); else { addEventListener('load', setSrc, { once: true }); setTimeout(setSrc, 1200); }
+}
+initOpening($('#apertura'));
+initAmbienti($('#ambi'));
 
 // ---------- WhatsApp links
 const waText = 'Ciao, vorrei informazioni su Oplà – La casa che si apre.';
@@ -39,35 +62,9 @@ function loadStage() {
   return stageReady;
 }
 const nearIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { loadStage(); nearIO.disconnect(); } }, { rootMargin: '900px 0px' });
-nearIO.observe($('#esplora'));
-if ('requestIdleCallback' in window) requestIdleCallback(() => loadStage(), { timeout: 4500 }); else setTimeout(loadStage, 3500);
+nearIO.observe($('#versioni'));
 
-// ---- slot: 360° exploration
-let exploreVer = 'luxury', exploreOpen = 4, rotOn = !reduced;
-slots.push({
-  el: $('#slot-explore'),
-  preset: () => ({ controls: true, autoRotate: rotOn, camera: innerWidth < 760 ? [-12.5, 4.2, -11] : [-10.5, 3.4, -9], target: [0, 1.15, 0], minDistance: 6.5, maxDistance: 22 }),
-  onEnter: () => { stage.setSplit(null); stage.setRoofOff(false); stage.setFurniture(true); stage.setExploded(0); stage.setVersion(exploreVer).then(() => { stage.setLook(stageMod.VERSION_DEFAULTS[exploreVer]); stage.setOpen(exploreOpen); }); },
-});
-$$('#esplora [data-ver]').forEach(b => b.addEventListener('click', async () => {
-  exploreVer = b.dataset.ver; $$('#esplora [data-ver]').forEach(x => x.setAttribute('aria-pressed', x === b));
-  track('version_select', { version: exploreVer, from: '3d' });
-  const s = await loadStage(); if (!s) return;
-  await s.setVersion(exploreVer); s.setLook(stageMod.VERSION_DEFAULTS[exploreVer]); updateAR();
-}));
-$$('#esplora [data-open]').forEach(b => b.addEventListener('click', async () => {
-  $$('#esplora [data-open]').forEach(x => x.setAttribute('aria-pressed', x === b));
-  const s = await loadStage(); if (!s) return;
-  const from = s.state.t, to = +b.dataset.open; exploreOpen = to;
-  animate(1600, k => s.setOpen(from + (to - from) * k));
-}));
-$('#rot-toggle').addEventListener('click', async () => {
-  rotOn = !rotOn; const b = $('#rot-toggle'); b.setAttribute('aria-pressed', rotOn);
-  $('.rot-l', b).textContent = rotOn ? 'Pausa rotazione' : 'Riprendi rotazione';
-  const s = await loadStage(); if (s) { s.autoRotate = rotOn; if (rotOn) s.autoSpeedT = 0; }
-});
-if (reduced) { $('#rot-toggle').setAttribute('aria-pressed', 'false'); $('.rot-l').textContent = 'Avvia rotazione'; }
-
+let exploreVer = 'luxury';
 function animate(ms, f, done) {
   if (reduced) { f(1); done && done(); return; }
   const t0 = performance.now();
@@ -89,54 +86,6 @@ function updateAR() {
   } else a.hidden = true;
   a.onclick = () => track('ar_open', { version: exploreVer });
 }
-
-// ---------- 04 scrollytelling: the house opens while you scroll
-const story = $('#apertura'), sNum = $('#story-num'), sTitle = $('#story-title'), sText = $('#story-text'), sProg = $('#story-prog');
-const sNav = $('.story-nav');
-PHASES.forEach((p, i) => sNav.insertAdjacentHTML('beforeend', `<button class="chip" data-i="${i}" aria-label="Fase ${p[0]}: ${p[1]}">${p[0]}</button>`));
-let storyPhase = -1, storyT = 0;
-function storyProgress() {
-  const r = story.getBoundingClientRect(), total = story.offsetHeight - innerHeight;
-  return Math.min(1, Math.max(0, -r.top / Math.max(1, total)));
-}
-function setPhase(i) {
-  if (i === storyPhase) return; storyPhase = i;
-  const p = PHASES[i];
-  sNum.textContent = p[0]; sTitle.textContent = p[1]; sText.textContent = p[2];
-  $$('.story-steps', story).forEach(el => { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); });
-  $$('button', sNav).forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-}
-const CAM_A = [-8.5, 2.4, -9.5], CAM_B = [-11, 6.5, -7.5], CAM_C = [-9.5, 3.1, 8.5];
-function storyCam(p) {
-  // closed side view -> high three-quarter while opening -> emotional front view at the end
-  const lerp3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
-  if (p < 0.6) return lerp3(CAM_A, CAM_B, p / 0.6);
-  return lerp3(CAM_B, CAM_C, (p - 0.6) / 0.4);
-}
-slots.push({
-  el: $('#slot-story'),
-  preset: () => ({ controls: false, autoRotate: false, camera: storyCam(storyProgress()), target: [0, 1.1, 0], duration: 0.6 }),
-  onEnter: () => { stage.setSplit(null); stage.setRoofOff(false); stage.setFurniture(true); stage.setExploded(0); stage.house.rotation.y = 0; stage.blob.rotation.z = 0; stage.setVersion('luxury').then(() => { stage.setLook(stageMod.VERSION_DEFAULTS.luxury); updateStory(true); }); },
-});
-let storyRaf = 0;
-function updateStory(force) {
-  const p = storyProgress();
-  const t = Math.min(4, Math.max(0, (p - 0.04) / 0.86 * 4));
-  sProg.style.transform = `scaleX(${p})`;
-  setPhase(Math.min(4, Math.floor(t + 0.08)));
-  if (stage && stage.slot === $('#slot-story')) {
-    if (force || Math.abs(t - storyT) > 0.001) { stage.setOpen(t); }
-    const c = storyCam(p); stage.camera.position.set(...c); stage.controls.target.set(0, 1.1 + p * 0.2, 0); stage.camera.lookAt(stage.controls.target); stage.dirty = true;
-  }
-  storyT = t;
-}
-addEventListener('scroll', () => { if (!storyRaf) storyRaf = requestAnimationFrame(() => { storyRaf = 0; const r = story.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) updateStory(); }); }, { passive: true });
-$$('button', sNav).forEach(b => b.addEventListener('click', () => {
-  const i = +b.dataset.i, total = story.offsetHeight - innerHeight;
-  const p = 0.04 + (i / 4) * 0.86 * (i === 4 ? 1.02 : 1) + 0.005;
-  scrollTo({ top: story.offsetTop + p * total, behavior: reduced ? 'auto' : 'smooth' });
-}));
-setPhase(0);
 
 // ---------- 05 Standard / Luxury
 let ver = 'luxury';
@@ -220,20 +169,14 @@ addEventListener('scroll', () => {
   if (p > 0.15 && p < 1.2 && !exploded && !techSec.dataset.auto) { techSec.dataset.auto = '1'; setExplode(true); }
 }, { passive: true });
 
-// ---------- 07 interior tour
-const tm = $('#tour-map'); tm.innerHTML = planSvg;
-const svg = $('svg', tm); svg.removeAttribute('width'); svg.removeAttribute('height'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Planimetria di Oplà 37 m²');
-const ROOM_XY = { ingresso: [3235, 4700], living: [1300, 2500], master: [5155, 1500], second: [5155, 4550], bagno: [3220, 1100] };
-const ns = 'http://www.w3.org/2000/svg';
-const you = document.createElementNS(ns, 'g'); you.setAttribute('class', 'you');
-you.innerHTML = '<circle r="420" class="you-halo"/><circle r="170" class="you-dot"/>'; svg.appendChild(you);
+// ---------- 07 interni: render illustrativi + foto reali
+const INT = [['living', 'Il soggiorno, aperto sul paesaggio'], ['cucina', 'La cucina living'], ['camera', 'La camera matrimoniale'], ['bagno', 'Il bagno']];
+fetch(ROOT + 'scene/interni/meta.json').then(r => r.json()).then(m => {
+  $('#int-gal').innerHTML = INT.filter(([k]) => m[k]).map(([k, t], i) => `<figure class="ig ig${i}"><img src="${ROOT}scene/interni/${k}-1600.webp" srcset="${ROOT}scene/interni/${k}-800.webp 800w, ${ROOT}scene/interni/${k}-1600.webp 1600w" sizes="${i ? '(max-width: 760px) 86vw, 50vw' : '100vw'}" width="1600" height="${Math.round(1600 / m[k])}" alt="${t} – render illustrativo" loading="lazy" decoding="async"><figcaption>${t}<span>Render illustrativo · arredi non inclusi</span></figcaption></figure>`).join('');
+}).catch(() => $('#int-gal').hidden = true);
 ROOMS.forEach(r => {
-  const g = document.createElementNS(ns, 'g'); g.setAttribute('class', 'rm'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', r.t);
-  const [x, y] = ROOM_XY[r.id]; g.setAttribute('transform', `translate(${x} ${y})`);
-  g.innerHTML = '<circle r="240"/><circle r="90" class="in"/>'; g.addEventListener('click', () => showRoom(r.id)); g.addEventListener('keydown', e => { if (e.key === 'Enter') showRoom(r.id); });
-  svg.appendChild(g);
   $('#tour-rooms').insertAdjacentHTML('beforeend', `<button class="chip" role="tab" data-room="${r.id}">${r.t}</button>`);
-  $('#tour-photos').insertAdjacentHTML('beforeend', `<figure data-room="${r.id}">${pic(r.img, r.t + ' – foto reale', { sizes: '(max-width: 900px) 100vw, 60vw' })}<span class="tag real">Foto reale · ${r.t}</span></figure>`);
+  $('#tour-photos').insertAdjacentHTML('beforeend', `<figure data-room="${r.id}">${pic(r.img, r.t + ' – foto reale', { sizes: '(max-width: 900px) 100vw, 60vw' })}<span class="tag real">Foto reale</span></figure>`);
 });
 $$('#tour-rooms [data-room]').forEach(b => b.addEventListener('click', () => showRoom(b.dataset.room)));
 function showRoom(id) {
@@ -241,40 +184,12 @@ function showRoom(id) {
   $$('#tour-photos figure').forEach(f => f.classList.toggle('on', f.dataset.room === id));
   $$('#tour-rooms [data-room]').forEach(b => b.setAttribute('aria-selected', b.dataset.room === id));
   $('#tour-name').textContent = r.t; $('#tour-desc').textContent = r.d;
-  const [x, y] = ROOM_XY[id]; you.setAttribute('transform', `translate(${x} ${y})`);
 }
 showRoom('ingresso');
 
-// comparison (3D split): camera distance computed so the whole house (≈ 6.4 × 5.9 m) is always in frame
-function cmpCam() {
-  const el = $('#slot-cmp'), a = el.clientWidth / Math.max(1, el.clientHeight);
-  const fov = (a < 0.8 ? 44 : a < 1.2 ? 38 : 32) * Math.PI / 180, t = Math.tan(fov / 2);
-  const d = Math.max(9.5 / (2 * t), 9.2 / (2 * t * a));
-  const dir = [0.02, 1, 0.36], n = Math.hypot(...dir);
-  return dir.map((v, i) => +(v / n * d + [0, 0.2, 0.2][i]).toFixed(2));
-}
-// comparison (3D split)
-const cr = $('#cmp-range'), cl = $('#cmp-line');
-function setCmp() { const v = cr.value / 100; cl.style.left = (v * 100) + '%'; if (stage && stage.slot === $('#slot-cmp')) stage.setSplit(v); }
-cr.addEventListener('input', setCmp);
-slots.push({
-  el: $('#slot-cmp'),
-  preset: () => ({ controls: false, autoRotate: false, camera: cmpCam(), target: [0, 0.2, 0.2], duration: 0 }),
-  onEnter: () => { stage.house.rotation.y = 0; stage.blob.rotation.z = 0; stage.setExploded(0); stage.setVersion('luxury').then(() => { stage.setLook(stageMod.VERSION_DEFAULTS.luxury); stage.setOpen(4); stage.setRoofOff(true); setCmp(); }); },
-});
-
 // ---------- 08 plans
-const TABS = [['tecnica', 'Pianta tecnica'], ['arredata', 'Vista arredata'], ['3d', 'Vista 3D dall’alto'], ['A', 'Layout A'], ['B', 'Layout B'], ['C', 'Layout C'], ['D', 'Layout D']];
-const ptabs = $('.plans-tabs');
-TABS.forEach(([k, l], i) => ptabs.insertAdjacentHTML('beforeend', `<button class="chip" role="tab" aria-selected="${i === 0}" data-tab="${k}">${l}</button>`));
 $('#plan-svg').innerHTML = planSvg;
 const psvg = $('#plan-svg svg'); psvg.removeAttribute('width'); psvg.removeAttribute('height');
-$$('[data-tab]', ptabs).forEach(b => b.addEventListener('click', () => {
-  const k = b.dataset.tab === 'A' ? 'tecnica' : b.dataset.tab;
-  $$('[data-tab]', ptabs).forEach(x => x.setAttribute('aria-selected', x === b));
-  $$('.plan-pane').forEach(p => p.classList.toggle('on', p.dataset.pane === k));
-  if (k === '3d') loadStage();
-}));
 const ZONE_ROOM = { 'z-camera1': 'master', 'z-camera2': 'second', 'z-bagno': 'bagno', 'z-giorno': 'living', 'z-cucina': 'living' };
 const pop = $('#plan-pop');
 $$('.zone', psvg).forEach(z => {
@@ -284,16 +199,10 @@ $$('.zone', psvg).forEach(z => {
   z.addEventListener('mouseenter', show); z.addEventListener('focus', show); z.addEventListener('click', show);
   z.addEventListener('mouseleave', () => pop.hidden = true); z.addEventListener('blur', () => pop.hidden = true);
 });
-slots.push({
-  el: $('#slot-plan'),
-  preset: () => ({ controls: true, autoRotate: false, camera: [0.01, 13, 0.6], target: [0, 0, 0.3], minDistance: 6, maxDistance: 18 }),
-  onEnter: () => { stage.house.rotation.y = 0; stage.blob.rotation.z = 0; stage.setSplit(null); stage.setExploded(0); stage.setFurniture(true); stage.setVersion('luxury').then(() => { stage.setOpen(4); stage.setRoofOff(true); }); },
-});
 // zoomable lightbox (pinch / wheel / drag)
 const lb = $('#lightbox'), lbIn = $('#lb-in');
 $('#plan-zoom').addEventListener('click', () => {
-  const pane = $('.plan-pane.on'); if (pane.dataset.pane === '3d') return;
-  lbIn.innerHTML = pane.dataset.pane === 'tecnica' ? planSvg : pane.querySelector('picture').outerHTML;
+  lbIn.innerHTML = planSvg;
   lb.hidden = false; document.body.style.overflow = 'hidden'; zoomable(lbIn);
 });
 $('.lb-x', lb).addEventListener('click', closeLb); lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });

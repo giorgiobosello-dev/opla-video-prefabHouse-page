@@ -3,7 +3,7 @@ Usage: python3 export_glb.py <cfg: luxury|standard> <out_dir>
 Open configuration (roof/floor/wall/ends = 0) with named hinge pivots so the web viewer
 can animate the real opening sequence (roof -> floor -> wall -> end walls)."""
 import sys, os, math
-sys.path.insert(0, '/home/claude/work')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, bmesh
 from mathutils import Vector
 import opla_scene as S
@@ -140,7 +140,7 @@ def category(o):
     p = o
     while p: chain.append(p.name.split('.')[0]); p = p.parent
     if 'fitout' in chain:
-        if any(c in chain for c in ('bed', 'chair', 'sofa', 'mbed', 'sbed')) or n in ('rug', 'coffee', 'ns', 'ns_lampst', 'wd', 'desk', 'desk_l', 'desk_l2') or n.startswith('Cylinder'):
+        if any(c in chain for c in ('bed', 'chair', 'sofa', 'mbed', 'sbed')) or n.startswith(('b_', 's_', 'c_l', 'c_bk', 'c_seat', 'ns')) or n in ('rug', 'coffee', 'ns', 'ns_lampst', 'wd', 'desk', 'desk_l', 'desk_l2') or n.startswith('Cylinder'):
             return 'arredo'
         return 'interni'
     if n.endswith('_g') or 'glass' in n: return 'vetri'

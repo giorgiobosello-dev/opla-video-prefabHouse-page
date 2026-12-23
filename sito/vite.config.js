@@ -32,7 +32,7 @@ export default defineConfig({
   build: {
     outDir: 'dist', emptyOutDir: true, assetsInlineLimit: 0, chunkSizeWarningLimit: 900,
     rollupOptions: {
-      input: { main: 'index.html', configuratore: 'configuratore/index.html', video: 'video/index.html' },
+      input: { main: 'index.html', configuratore: 'configuratore/index.html', video: 'video/index.html', esperienza: 'esperienza/index.html' },
       output: {},
     },
   },

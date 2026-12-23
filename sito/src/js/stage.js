@@ -26,6 +26,8 @@ export const VERSION_DEFAULTS = {
   standard: { frame: 'bianco', clad: 'legno_scuro' },
 };
 
+// zone calpestabili (x, z) per la camminata in prima persona
+const WALK = [[-2.55, .42, -2.85, .42], [.4, 2.25, -2.85, -1.1], [-1.15, -.55, .3, 1.15], [-2.55, -.5, .95, 2.9], [-.05, .55, .3, 1.15], [-.05, 2.65, .95, 2.9], [.35, 1.0, -.05, .45], [.95, 2.6, -.6, .45]];
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const clamp01 = v => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -197,7 +199,7 @@ export class Stage {
   _materials(version) {
     const M = {};
     const clad = this._texture(CLADDINGS[this.look.clad] || 'clad_hero');
-    M.cladding = new THREE.MeshStandardMaterial({ name: 'cladding', map: clad, bumpMap: clad, bumpScale: 0.6, roughness: 0.62, metalness: 0.02 });
+    M.cladding = new THREE.MeshStandardMaterial({ name: 'cladding', map: clad, bumpMap: clad, bumpScale: 0.22, roughness: 0.62, metalness: 0.02 });
     M.frame_black = new THREE.MeshStandardMaterial({ name: 'frame', color: FRAME_COLORS[this.look.frame], roughness: 0.5, metalness: 0.2 });
     M.alu_black = new THREE.MeshStandardMaterial({ name: 'alu', color: 0x0c0d0e, roughness: 0.38, metalness: 0.3 });
     M.roof = new THREE.MeshStandardMaterial({ name: 'roof', color: 0x1f2124, roughness: 0.7, metalness: 0.15 });
@@ -208,7 +210,7 @@ export class Stage {
     M.int_wall = new THREE.MeshStandardMaterial({ color: 0xece9e2, roughness: 0.92 });
     const fl = this._texture(FLOORS[this.look.floor] || 'spc_natural');
     M.spc_floor = new THREE.MeshStandardMaterial({ name: 'floor', map: fl, roughness: 0.42, metalness: 0 });
-    M.glass = new THREE.MeshPhysicalMaterial({ name: 'glass', color: version === 'luxury' ? 0x0b1114 : 0x5b6c70, roughness: 0.04, metalness: 0.0, transparent: true, opacity: version === 'luxury' ? 0.72 : 0.38, envMapIntensity: version === 'luxury' ? 1.1 : 1.4, clearcoat: 1, clearcoatRoughness: 0.03, depthWrite: false });
+    M.glass = new THREE.MeshPhysicalMaterial({ name: 'glass', color: version === 'luxury' ? 0x0b1114 : 0x5b6c70, roughness: 0.04, metalness: 0.0, transparent: true, opacity: version === 'luxury' ? 0.42 : 0.38, envMapIntensity: version === 'luxury' ? 1.1 : 1.4, clearcoat: 1, clearcoatRoughness: 0.03, depthWrite: false });
     M.mirror = new THREE.MeshStandardMaterial({ color: 0xdfe3e4, roughness: 0.04, metalness: 1.0, envMapIntensity: 0.9 });
     M.int_glass = new THREE.MeshPhysicalMaterial({ color: 0xeef3f3, roughness: 0.05, transparent: true, opacity: 0.1, envMapIntensity: 0.12, depthWrite: false });
     M.lacquer = new THREE.MeshStandardMaterial({ color: 0xE9E6DF, roughness: 0.32, metalness: 0 });
@@ -415,6 +417,29 @@ export class Stage {
     this.dirty = true;
   }
   setLighting(level, tone) { this.lightLevel = level; if (tone) this.lightTone = tone; this._interiorLights(this.mode === 'interior' || this.mood === 'sera'); }
+
+  // ---- Experience: riflessi reali del cielo per ogni momento, pavimentazione, sezione, camminata
+  async setEnv(k) {
+    const f = { giorno: 'giorno', tramonto: 'tramonto', sera: 'notte' }[k]; if (!f) return; this.envs = this.envs || {};
+    if (!this.envs[f]) { try { const t = await new HDRLoader().loadAsync(ROOT + `models/env/${f}.hdr`); const pm = new THREE.PMREMGenerator(this.renderer); this.envs[f] = pm.fromEquirectangular(t).texture; t.dispose(); } catch (e) { return; } }
+    if ({ giorno: 'giorno', tramonto: 'tramonto', sera: 'notte' }[this.mood] !== f) return; this.scene.environment = this.envs[f];
+    if (this.mode !== 'interior') this.scene.environmentIntensity = { giorno: .5, tramonto: .55, notte: .45 }[f]; this.dirty = true;
+  }
+  async setScenery(on) {
+    if (on && !this.pav) {
+      const t = await new THREE.TextureLoader().loadAsync(ROOT + 'models/env/lastre.webp').catch(() => null); if (!t) return; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5.2, 5.2); t.anisotropy = 8;
+      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 40, 128, 128, 128); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+      const m = new THREE.Mesh(new THREE.CircleGeometry(16, 72), new THREE.MeshStandardMaterial({ map: t, alphaMap: new THREE.CanvasTexture(c), transparent: true, roughness: .72 })); m.rotation.x = -Math.PI / 2; m.position.y = -.004; m.receiveShadow = true; this.scene.add(m); this.pav = m; this.ground.visible = false;
+    }
+    if (this.pav) this.pav.visible = on; this.dirty = true;
+  }
+  setSection(on) { this.house.rotation.y = on ? 0 : this.house.rotation.y; this.blob.rotation.z = this.house.rotation.y; this.renderer.clippingPlanes = on ? [new THREE.Plane(new THREE.Vector3(0, 0, -1), -.9)] : []; if (this.pav) this.pav.material.clippingPlanes = null; this.dirty = true; }
+  walk(f, side, turn, dt) {
+    if (this.mode !== 'interior') return; const c = this.camera, d = this.controls.target.clone().sub(c.position); if (turn) d.applyAxisAngle(new THREE.Vector3(0, 1, 0), -turn * 1.5 * dt);
+    const h = new THREE.Vector3(d.x, 0, d.z).normalize(), r = new THREE.Vector3(-h.z, 0, h.x), mv = h.multiplyScalar(f).add(r.multiplyScalar(side)); if (mv.lengthSq() > 1) mv.normalize(); mv.multiplyScalar(1.35 * dt);
+    const ok = (x, z) => WALK.some(([a, b, e, g]) => x > a && x < b && z > e && z < g); let { x, z } = c.position; if (ok(x + mv.x, z)) x += mv.x; if (ok(x, z + mv.z)) z += mv.z; if (!ok(c.position.x, c.position.z)) { x = c.position.x + mv.x; z = c.position.z + mv.z; }
+    this.anim = null; c.position.set(x, 1.62, z); this.controls.target.copy(c.position).add(d); this.dirty = true;
+  }
 
   // ---- interior walk: eye-level camera, look around by dragging, move between rooms
   async setInteriorMode(on) {

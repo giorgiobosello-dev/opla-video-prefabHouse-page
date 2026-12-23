@@ -47,7 +47,11 @@ def partitions(it, m):
     for x0 in (1.65, 2.75):   # headers
         bbox('ph', x0, x0 + 0.8, YP0, YP1, Z0 + 2.05, ZC, w, it)
         door_leaf(it, m, x0, (YP0 + YP1) / 2, open_deg=70 if x0 > 2 else 0, axis='x')
-    bbox('pb', XB0, XB1, YB, YP0, Z0, ZC, w, it)
+    bbox('pb', XB0, XB1, -HW, YP0, Z0, ZC, w, it)
+    zt = lambda y: Z0 + S.WH_IN - (abs(y) - HW) * math.tan(S.SLOPE) + 0.01
+    v = [(XB0, YB, Z0), (XB1, YB, Z0), (XB1, -HW, Z0), (XB0, -HW, Z0), (XB0, YB, zt(YB)), (XB1, YB, zt(YB)), (XB1, -HW, zt(-HW)), (XB0, -HW, zt(-HW))]
+    me = bpy.data.meshes.new('pb2'); me.from_pydata(v, [], [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]); me.materials.append(w); me.update()
+    o = bpy.data.objects.new('pb2', me); S.link(o); o.parent = it
     # bathroom
     bbox('bw1', BX0, BX0 + 0.08, YP1, BY1, Z0, ZC, w, it)
     bbox('bw2', BX0, L - 0.08, BY1 - 0.08, BY1, Z0, ZC, w, it)
@@ -158,7 +162,7 @@ def nightstand(it, m, x, y, lamp=True):
         bbox('ns_lampst', x + 0.2, x + 0.22, y + 0.18, y + 0.2, Z0 + 0.48, Z0 + 0.71, m.black, it)
 
 def wardrobe(it, m, x0, x1, y0, y1):
-    bbox('wd', x0, x1, y0, y1, Z0, Z0 + 2.05, m.lacq, it, 0.005)
+    bbox('wd', x0, x1, y0, y1, Z0, Z0 + 1.88, m.lacq, it, 0.005)
 
 def plant(it, m, x, y, h=1.0, r=0.32, seed=1):
     bpy.ops.mesh.primitive_cylinder_add(radius=0.17, depth=0.34, location=(x, y, Z0 + 0.17), vertices=32)
@@ -170,6 +174,74 @@ def plant(it, m, x, y, h=1.0, r=0.32, seed=1):
 def rug(it, m, x0, x1, y0, y1):
     bbox('rug', x0, x1, y0, y1, Z0, Z0 + 0.012, m.rug, it, 0.004)
 
+# ---------- arredi morbidi (leggeri per il web, forme imbottite con bordi tondi)
+import numpy as np
+def _hn(x, y, k, seed):
+    r = np.random.default_rng(seed); z = 0
+    for _ in range(5):
+        a = r.uniform(0, 6.28); p = r.uniform(0, 6.28); z = z + np.sin((x * math.cos(a) + y * math.sin(a)) * k * r.uniform(.6, 1.6) + p) / 5
+    return z
+def soft(name, x0, x1, y0, y1, z0, z1, mat, parent, r=0.05, crown=0.02, cuts=7, seed=0, loc=None, rot=None):
+    import bmesh
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=cuts, use_grid_fill=True)
+    s = np.array([x1 - x0, y1 - y0, z1 - z0]); c = np.array([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]); r = min(r, s.min() / 2 * .98)
+    co = np.array([v.co for v in bm.verts]); co = np.sign(co) * (1 - (1 - np.abs(co) * 2) ** 1.0) / 2; co = np.sign(co) * np.abs(co * 2) ** .55 / 2 * s
+    inner = np.clip(np.abs(co), 0, s / 2 - r) * np.sign(co); out = co - inner; ln = np.linalg.norm(out, axis=1); m = ln > 1e-6; out[m] *= (np.minimum(ln[m], r) / ln[m])[:, None]; p = inner + out
+    k = int(np.argmin(s)); o = [i for i in range(3) if i != k]; u = np.clip(1 - (2 * co[:, o[0]] / s[o[0]]) ** 2, 0, 1) * np.clip(1 - (2 * co[:, o[1]] / s[o[1]]) ** 2, 0, 1)
+    p[:, k] += np.sign(co[:, k]) * u * crown + _hn(p[:, o[0]], p[:, o[1]], 9, seed) * .004 * np.sign(co[:, k])
+    if loc is None: p += c
+    for v, a in zip(bm.verts, p): v.co = a
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(mat); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.update()
+    ob = bpy.data.objects.new(name, me); S.link(ob); ob.parent = parent
+    if loc is not None: ob.location = loc
+    if rot is not None: ob.rotation_euler = rot
+    return ob
+def cushion(name, w, d, h, mat, loc, rot, parent, n=13, seed=0):
+    t = np.linspace(-1, 1, n); U, V = np.meshgrid(t, t, indexing='ij'); e = np.clip((1 - np.abs(U) ** 2.6) * (1 - np.abs(V) ** 2.6), 0, 1) ** .45; pin = 1 - .09 * U ** 2 * V ** 2
+    X = U * w / 2 * (1 - .04 * V ** 4) * pin; Y = V * d / 2 * (1 - .04 * U ** 4) * pin; nz = 1 + .10 * _hn(U, V, 3, seed)
+    P = np.concatenate([np.stack([X, Y, e * h / 2 * nz], -1).reshape(-1, 3), np.stack([X, Y, -e * h / 2], -1).reshape(-1, 3)]); i = np.arange(n * n).reshape(n, n); F = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4)
+    me = bpy.data.meshes.new(name); me.from_pydata(P.tolist(), [], np.concatenate([F, F[:, ::-1] + n * n]).tolist()); me.materials.append(mat); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.update()
+    o = bpy.data.objects.new(name, me); S.link(o); o.parent = parent; o.location = loc; o.rotation_euler = rot; return o
+def drape(name, x0, x1, y0, y1, z, drop, mat, parent, n=(26, 26), seed=0, sides=(1, 1, 1, 1)):
+    sx, sy = x1 - x0, y1 - y0; a = np.linspace(-drop * sides[0], sx + drop * sides[1], n[0]); b = np.linspace(-drop * sides[2], sy + drop * sides[3], n[1]); U, V = np.meshgrid(a, b, indexing='ij'); r = .05
+    def f(t, L):
+        ex = np.where(t < 0, -t, np.where(t > L, t - L, 0)); sg = np.where(t < 0, -1, np.where(t > L, 1, 0)); q = np.minimum(ex / (r * 1.57), 1); return np.clip(t, 0, L) + sg * r * np.sin(q * 1.5708), r * (1 - np.cos(q * 1.5708)) + np.maximum(ex - r * 1.57, 0), ex, sg
+    X, dx, ex, gx = f(U, sx); Y, dy, ey, gy = f(V, sy); Z = z - np.maximum(dx, dy) + np.where((ex <= 0) & (ey <= 0), _hn(U, V, 11, seed) * .014 + .008, 0)
+    X = X + gx * np.where(ex > 0, .014 * np.sin(V * 17 + seed) + .012, 0); Y = Y + gy * np.where(ey > 0, .018 * np.sin(U * 15 + seed) + .012, 0)
+    P = np.stack([X + x0, Y + y0, Z], -1).reshape(-1, 3); i = np.arange(n[0] * n[1]).reshape(n); F = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4)
+    me = bpy.data.meshes.new(name); me.from_pydata(P.tolist(), [], F.tolist()); me.materials.append(mat); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.update(); o = bpy.data.objects.new(name, me); S.link(o); o.parent = parent; return o
+def rod(name, p, q, r0, r1, mat, parent, seg=10):
+    p, q = np.array(p, float), np.array(q, float); d = q - p; d /= np.linalg.norm(d); a = np.cross(d, [0, 0, 1.]) if abs(d[2]) < .9 else np.cross(d, [1., 0, 0]); a /= np.linalg.norm(a); b = np.cross(d, a); t = np.arange(seg) * 6.28318 / seg; ring = np.cos(t)[:, None] * a + np.sin(t)[:, None] * b
+    V = np.concatenate([p + ring * r0, q + ring * r1]).tolist(); F = [(i, (i + 1) % seg, seg + (i + 1) % seg, seg + i) for i in range(seg)] + [tuple(range(seg - 1, -1, -1)), tuple(range(seg, 2 * seg))]
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.materials.append(mat); me.polygons.foreach_set('use_smooth', [True] * seg + [False] * 2); me.update(); o = bpy.data.objects.new(name, me); S.link(o); o.parent = parent; return o
+
+def sofa(it, m, x0, y0, w=2.0, d=0.88, facing='+y'):
+    p = empty('sofa', loc=(x0, y0, Z0), parent=it)
+    soft('s_base', 0, w, 0, d, .10, .30, m.fabric, p, .04, 0, 5); soft('s_a1', 0, .15, 0, d, .10, .56, m.fabric, p, .05, .008, 6, 1); soft('s_a2', w - .15, w, 0, d, .10, .56, m.fabric, p, .05, .008, 6, 2); soft('s_back', 0, w, 0, .17, .10, .72, m.fabric, p, .06, .008, 7, 3)
+    ww = (w - .30) / 2
+    for i in range(2):
+        soft('s_c', .15 + i * ww + .004, .15 + (i + 1) * ww - .004, .16, d + .015, .29, .445, m.fabric, p, .05, .028, 8, 4 + i)
+        soft('s_b', -ww / 2 + .01, ww / 2 - .01, -.085, .085, -.21, .21, m.fabric, p, .07, .034, 8, 8 + i, loc=(.15 + (i + .5) * ww, .27, .64), rot=(math.radians(10), 0, 0))
+    cushion('s_p1', .46, .46, .16, m.throw, (.42, .44, .64), (math.radians(68), math.radians(8), math.radians(12)), p, seed=3); cushion('s_p2', .44, .44, .15, m.linen, (w - .42, .43, .63), (math.radians(66), math.radians(-10), math.radians(-14)), p, seed=4)
+    for x in (.08, w - .08):
+        for y in (.08, d - .08): rod('s_leg', (x, y, 0), (x, y, .11), .013, .016, m.black, p)
+    return p
+def chair(it, m, cx, cy, rot=0):
+    p = empty('chair', loc=(cx, cy, Z0), parent=it, rot=(0, 0, rot))
+    for s in (-.19, .19):
+        rod('c_l', (s * 1.12, -.21, 0), (s, -.18, .44), .011, .016, m.oak, p); rod('c_l', (s * 1.12, .23, 0), (s, .17, .43), .011, .016, m.oak, p); rod('c_l', (s, .17, .43), (s * .92, .235, .74), .016, .012, m.oak, p)
+    t = np.linspace(-1, 1, 9)
+    for a, b in zip(t[:-1], t[1:]): rod('c_bk', (a * .235, .255 - .11 * a * a, .735), (b * .235, .255 - .11 * b * b, .735), .019, .019, m.oak, p)
+    soft('c_seat', -.215, .215, -.205, .2, .42, .465, m.fabric2, p, .02, .012, 6)
+def bed(it, m, x0, y0, w, l=2.0, head='-y'):
+    p = empty('bed', loc=(x0, y0, Z0), parent=it)
+    bbox('b_frame', -.02, w + .02, .04, l + .01, .10, .27, m.oak, p, .012); soft('b_matt', 0, w, .06, l, .26, .47, m.linen, p, .05, .0, 6); soft('b_head', -.08, w + .08, -.02, .075, .12, 1.02, m.fabric2, p, .035, .010, 8)
+    drape('b_duvet', 0, w, .62, l, .55, .24, m.linen, p, (30, 26), 2, (1, 1, 0, 1)); drape('b_fold', 0, w, .50, .80, .585, .20, m.linen, p, (30, 12), 9, (1, 1, .12, .12)); drape('b_throw', 0, w, l - .62, l - .10, .592, .32, m.throw, p, (30, 14), 5, (1, 1, .1, .1))
+    n = 2 if w > 1.3 else 1
+    for i in range(n):
+        c = (i + .5) * w / n; cushion('b_p1', w / n - .10, .46, .19, m.linen, (c, .27, .60), (math.radians(24), 0, 0), p, seed=20 + i); cushion('b_p2', w / n - .18, .40, .16, m.fabric, (c + .02, .36, .70), (math.radians(42), 0, math.radians(3 if i else -4)), p, seed=30 + i)
+    return p
+
 def build(root, furnished=True, extra_lights=True):
     m = mats()
     it = empty('fitout', parent=root)
@@ -178,9 +250,9 @@ def build(root, furnished=True, extra_lights=True):
     bathroom(it, m)
     if furnished:
         # living
-        sofa(it, m, 0.55, 1.35, w=2.0, d=0.88)
+        p = sofa(it, m, 2.62, YL - 0.05, w=2.0, d=0.88); p.rotation_euler = (0, 0, math.pi)
         rug(it, m, 0.35, 2.75, 1.25, 3.0)
-        bbox('coffee', 1.15, 1.95, 2.45, 2.85, Z0, Z0 + 0.36, m.oak, it, 0.01)
+        bbox('coffee', 1.2, 2.05, 1.45, 1.85, Z0 + 0.30, Z0 + 0.34, m.oak, it, 0.008); [rod('ns_l', (x, y, Z0), (x, y, Z0 + .31), .012, .014, m.black, it) for x in (1.27, 1.98) for y in (1.52, 1.78)]
         round_table(it, m, 3.75, 2.15)
         for a in (0, 1, 2, 3):
             ang = a * math.pi / 2 + math.pi / 4
@@ -193,13 +265,10 @@ def build(root, furnished=True, extra_lights=True):
         nightstand(it, m, L - 0.50, -3.12)
         wardrobe(it, m, XB1, XB1 + 0.6, YB, -1.85)
         rug(it, m, 3.4, 4.0, -2.9, -0.95)
-        # second bedroom (front): headboard against front end wall
-        ps = empty('sbed', loc=(0.08, -1.2, 0), parent=it, rot=(0, 0, math.radians(-90)))
-        bed(ps, m, 0, 0, 1.4)
-        nightstand(it, m, 0.1, -1.18)
-        bbox('desk', XB0 - 0.5, XB0, -2.9, -1.9, Z0 + 0.72, Z0 + 0.75, m.oak, it, 0.004)
-        bbox('desk_l', XB0 - 0.5, XB0, -2.9, -2.86, Z0, Z0 + 0.72, m.oak, it)
-        bbox('desk_l2', XB0 - 0.5, XB0, -1.94, -1.9, Z0, Z0 + 0.72, m.oak, it)
+        # seconda camera: testata sul divisorio, la vetrata frontale resta libera
+        ps = empty('sbed', loc=(XB0 - 0.02, -2.86, 0), parent=it, rot=(0, 0, math.radians(90)))
+        bed(ps, m, 0, 0, 1.35, 1.95)
+        nightstand(it, m, XB0 - 0.44, -1.42)
     if extra_lights:
         for (x, y, e) in [(1.4, 2.1, 25), (3.8, 2.1, 25), (4.4, -2.0, 18), (1.3, -2.0, 18), (4.7, 0.1, 12), (2.0, 0.2, 15)]:
             ld = bpy.data.lights.new('il', 'AREA'); ld.size = 0.6; ld.energy = e; ld.color = (1.0, 0.86, 0.7)

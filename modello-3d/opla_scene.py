@@ -6,7 +6,7 @@ raised, end walls closed. External height is illustrative (2.48 m, to be confirm
 import bpy, math, random, os
 from mathutils import Vector, Euler
 
-TEX = '/home/claude/work/tex/'
+TEX = os.environ.get('OPLA_TEX', '/home/claude/work/tex/')
 L = 5.90      # module length (x)
 WC = 2.25     # central module width
 HW = WC / 2
@@ -234,6 +234,35 @@ def wedge(name, parent, axis, U, v_lo, v_hi, T, mat):
     o = bpy.data.objects.new(name, me); link(o); o.parent = parent
     return o
 
+def _poly(name, parent, axis, pts, t0, t1, mat):
+    v = []
+    for t in (t0, t1):
+        for (u, w) in pts:
+            x0, x1, y0, y1, z0, z1 = _map(axis, u, u, w, w, t, t); v.append((x0, y0, z0))
+    n = len(pts)
+    f = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    import bmesh
+    me = bpy.data.meshes.new(name); me.from_pydata(v, [], f); me.materials.append(mat)
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); me.update()
+    o = bpy.data.objects.new(name, me); link(o); o.parent = parent
+    return o
+
+def glazed_end(name, parent, M, axis='yz_neg_a', nar=0.47, tz=0.98):
+    """Testata Luxury come nella foto reale: tutto vetro fino alla falda inclinata,
+    anta stretta verso l'esterno, anta larga, una traversa orizzontale."""
+    U = EW; top = lambda u: WH_OUT + (u + WT) * math.tan(SLOPE) - 0.004
+    a, b, d = 0.0, 0.07, 0.075
+    R = lambda u0, u1, v0, v1: [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+    fr = lambda s, p, t0=a, t1=b: _poly(name + s, parent, axis, p, t0, t1, M.alu)
+    fr('_f1_f', R(0, U, 0, 0.085)); fr('_f2_f', [(0, .085), (.065, .085), (.065, top(.065)), (0, top(0))])
+    fr('_f3_f', [(U - .055, .085), (U, .085), (U, top(U)), (U - .055, top(U - .055))])
+    fr('_f4_f', [(.065, top(.065) - d), (U - .055, top(U - .055) - d), (U - .055, top(U - .055)), (.065, top(.065))])
+    fr('_m1_m', [(nar - .028, .085), (nar + .028, .085), (nar + .028, top(nar + .028) - d), (nar - .028, top(nar - .028) - d)])
+    for k, (p, q) in enumerate(((.065, nar - .028), (nar + .028, U - .055))):
+        fr(f'_t{k}_t', R(p, q, tz - .026, tz + .026), .008, .062)
+        _poly(f'{name}_v{k}_g', parent, axis, R(p, q, .085, tz - .026), .032, .038, M.glass)
+        _poly(f'{name}_w{k}_g', parent, axis, [(p, tz + .026), (q, tz + .026), (q, top(q) - d), (p, top(p) - d)], .032, .038, M.glass)
+
 # ------------------------------------------------------------------ house
 def build_house(state, M, interior=True, name='opla', roof=True, fitout=None, cfg='luxury'):
     """state dict: roof (0 open..1 closed), floor, wall, ends (fold fractions)."""
@@ -265,11 +294,13 @@ def build_house(state, M, interior=True, name='opla', roof=True, fitout=None, cf
     th = 0.06
     def cface(axis, u0, v0, w, h, kind):
         _window('c_' + kind, cm, u0, v0, w, h, th, M, axis, kind)
-    # door + sidelights + transom
-    cface('yz_c_front', fu0 + side, fv0, dw, 2.05, 'door')
-    cface('yz_c_front', fu0, fv0, side, 2.05, 'glass')
-    cface('yz_c_front', fu1 - side, fv0, side, 2.05, 'glass')
-    cface('yz_c_front', fu0, fv0 + 2.05, gw, fv1 - fv0 - 2.05, 'glass')
+    if cfg == 'luxury':   # due ante vetrate a tutta altezza (foto reale)
+        cface('yz_c_front', fu0, fv0, gw, fv1 - fv0, 'door')
+    else:                 # porta + fissi laterali + sopraluce
+        cface('yz_c_front', fu0 + side, fv0, dw, 2.05, 'door')
+        cface('yz_c_front', fu0, fv0, side, 2.05, 'glass')
+        cface('yz_c_front', fu1 - side, fv0, side, 2.05, 'glass')
+        cface('yz_c_front', fu0, fv0 + 2.05, gw, fv1 - fv0 - 2.05, 'glass')
     # back end (x=L): cladded wall with small window
     bk = empty('c_back', loc=(L - P, 0, 0), parent=cm)
     AXIS_OUT['yz_c_back'] = 1
@@ -331,8 +362,11 @@ def build_house(state, M, interior=True, name='opla', roof=True, fitout=None, cf
         box('w_trim_bot', 0, L, WT - 0.004, WT + 0.012, 0, 0.07, [M.frame], wp)
         # end walls
         ea = empty('endA_pivot', loc=(ET, 0, 0), parent=wp, rot=(0, 0, math.radians(90 * state['ends'])))
-        wall_openings('w_endA', ea, EW, WH, ET, sp['endA'], M, axis='yz_neg_a')
-        wedge('w_endA_wedge', ea, 'yz_neg_a', EW, WH_OUT, WH_IN, ET, M.clad)
+        if cfg == 'luxury':
+            glazed_end('w_endA', ea, M)
+        else:
+            wall_openings('w_endA', ea, EW, WH, ET, sp['endA'], M, axis='yz_neg_a')
+            wedge('w_endA_wedge', ea, 'yz_neg_a', EW, WH_OUT, WH_IN, ET, M.clad)
         box('w_endA_trim', -ET - 0.012, 0.004, -EW, -EW + 0.07, 0, WH_IN, [M.frame], ea)
         box('w_endA_otrim', -ET - 0.012, 0.004, -0.07, 0.0, 0, WH_OUT, [M.frame], ea)
         eb = empty('endB_pivot', loc=(L - ET, 0, 0), parent=wp, rot=(0, 0, math.radians(-90 * state['ends'])))

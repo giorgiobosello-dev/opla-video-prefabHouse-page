@@ -1,10 +1,11 @@
 import '../css/base.css';
 import '../css/config.css';
 import { $, $$, ROOT, reduced, initCommon, pic, imgUrl, icon, track, loadConfig, saveConfig, waLink, initLeadForm, leadFormHTML, brandTransition } from './common.js';
-import { OPTIONALS, ROOMS, LAYOUTS, PRICE, CONTACT } from './data.js';
+import { OPTIONALS, ROOMS, PRICE, CONTACT } from './data.js';
+import { Sound, bindSoundButtons } from './audio.js';
 import planSvg from '../plan.svg?raw';
 
-initCommon();
+initCommon(); bindSoundButtons();
 track('configurator_open');
 
 // ---------------- options (labels shown to the client)
@@ -28,7 +29,7 @@ const TOPS = [{ id: 'marmo', t: 'Effetto marmo bianco', img: 'sw-top-marmo' }, {
 const WALLS = [{ id: 'bianco', t: 'Bianco (di serie)', c: '#ECE9E2' }, { id: 'perla', t: 'Grigio perla', c: '#D9D9D4' }, { id: 'tortora', t: 'Tortora', c: '#CBBFAF' }, { id: 'salvia', t: 'Salvia', c: '#BFC8B4' }, { id: 'sabbia', t: 'Sabbia', c: '#E3D6BE' }];
 const STEPS = [
   ['dimensione', 'Dimensione'], ['versione', 'Versione'], ['struttura', 'Struttura'], ['rivestimento', 'Rivestimento'], ['pavimenti', 'Pavimenti'],
-  ['layout', 'Distribuzione'], ['interni', 'Bagno e cucina'], ['optional', 'Optional'], ['riepilogo', 'Riepilogo'],
+  ['layout', 'Pianta'], ['interni', 'Bagno e cucina'], ['optional', 'Optional'], ['riepilogo', 'Riepilogo'],
 ];
 const VD = { luxury: { frame: 'nero', clad: 'legno_chiaro' }, standard: { frame: 'bianco', clad: 'legno_scuro' } };
 
@@ -52,7 +53,7 @@ function summary() {
   return {
     modelloLabel: sz.t, versioneLabel: 'Versione ' + lbl(VERS, S.version), struttura: lbl(FRAMES, S.frame),
     rivestimento: lbl(CLADS, S.clad) + (CLAD_EXTRA.some(x => x.id === S.clad) ? ' (finitura su richiesta)' : ''),
-    pavimento: 'SPC ' + lbl(FLOORS, S.floor).toLowerCase(), layout: 'Layout ' + S.layout, bagno: lbl(BATHS, S.bath),
+    pavimento: 'SPC ' + lbl(FLOORS, S.floor).toLowerCase(), layout: 'Disposizione standard', bagno: lbl(BATHS, S.bath),
     ante: lbl(ANTES, S.ante), piano: lbl(TOPS, S.top), pareti: lbl(WALLS, S.wall),
     optional: S.opts.length ? S.opts.map(id => OPTIONALS.find(o => o.id === id).t).join(', ') : 'nessuno',
   };
@@ -62,6 +63,7 @@ function persist() { saveConfig({ ...loadConfig(), state: S, summary: summary(),
 // ---------------- UI builders
 const prog = $('#cfg-progress');
 STEPS.forEach(([id, t], i) => prog.insertAdjacentHTML('beforeend', `<li><button data-step="${i}" aria-label="Fase ${i + 1}: ${t}"><span>${String(i + 1).padStart(2, '0')}</span><b>${t}</b></button></li>`));
+prog.insertAdjacentHTML('afterend', '<p class="cfg-now" id="cfg-now" aria-live="polite"></p>');
 $$('button', prog).forEach(b => b.addEventListener('click', () => go(+b.dataset.step)));
 const host = $('#steps');
 const sw = (group, items, kind = 'img') => `<div class="opts ${kind}" data-group="${group}" role="radiogroup">${items.map(o => `
@@ -69,33 +71,33 @@ const sw = (group, items, kind = 'img') => `<div class="opts ${kind}" data-group
     ${kind === 'color' ? `<i style="background:${o.c}"></i>` : kind === 'card' ? `<span class="oc-img">${o.img ? pic(o.img, '', { sizes: '300px' }) : ''}</span>` : kind === 'list' ? '' : `<i class="sw-img" style="background-image:url(${o.tex ? ROOT + 'models/tex/' + o.tex + '.webp' : imgUrl(o.img)})"></i>`}
     <span><b>${o.t}</b>${o.d ? `<small>${o.d}</small>` : ''}</span></button>`).join('')}</div>`;
 host.innerHTML = `
-<section class="step" data-step="0"><p class="kicker">01 · Dimensione</p><h2>Quanto spazio ti serve?</h2>
+<section class="step" data-step="0"><h2>Quanto spazio ti serve?</h2>
   ${sw('size', SIZES, 'list')}<p class="note" id="size-note"></p></section>
-<section class="step" data-step="1"><p class="kicker">02 · Versione</p><h2>Standard o Luxury?</h2>
+<section class="step" data-step="1"><h2>Standard o Luxury?</h2>
   ${sw('version', VERS, 'card')}<p class="note">Cambia la facciata e l’immagine; superficie, distribuzione e apertura restano identiche. Il modello 3D si aggiorna in tempo reale.</p></section>
-<section class="step" data-step="2"><p class="kicker">03 · Struttura</p><h2>Il colore della struttura</h2>${sw('frame', FRAMES, 'color')}</section>
-<section class="step" data-step="3"><p class="kicker">04 · Rivestimento esterno</p><h2>Il rivestimento</h2>${sw('clad', CLADS)}
+<section class="step" data-step="2"><h2>Il colore della struttura</h2>${sw('frame', FRAMES, 'color')}</section>
+<section class="step" data-step="3"><h2>Il rivestimento</h2>${sw('clad', CLADS)}
   <details class="more"><summary>Altre finiture su richiesta <small>esempi da provare sul modello</small></summary>${sw('clad', CLAD_EXTRA)}<p class="note">Finiture d’esempio: disponibilità e prezzo da verificare in showroom.</p></details></section>
-<section class="step" data-step="4"><p class="kicker">05 · Pavimenti SPC</p><h2>Il pavimento</h2>${sw('floor', FLOORS)}<p class="note">Ti mostriamo l’interno: guarda il pavimento cambiare.</p></section>
-<section class="step" data-step="5"><p class="kicker">06 · Distribuzione interna</p><h2>Scegli il layout</h2>
-  <div class="layouts" data-group="layout" role="radiogroup">${LAYOUTS.map(l => `<button class="lay" role="radio" data-v="${l.id}" aria-checked="${S.layout === l.id}"><span class="lay-img">${l.img ? pic(l.img, l.t, { sizes: '400px' }) : `<span class="lay-svg">${planSvg}</span>`}</span><b>${l.t}</b><small>${l.d}</small></button>`).join('')}</div>
-  <p class="note">Il modello 3D mostra il Layout A di serie; gli altri layout si definiscono con il nostro ufficio tecnico.</p></section>
-<section class="step" data-step="6"><p class="kicker">07 · Bagno e cucina</p><h2>Le finiture interne</h2>
+<section class="step" data-step="4"><h2>Il pavimento</h2>${sw('floor', FLOORS)}<p class="note">Ti mostriamo l’interno: guarda il pavimento cambiare.</p></section>
+<section class="step" data-step="5"><h2>La pianta</h2>
+  <div class="cfg-plan">${planSvg}</div>
+  <p class="note"><b>Questa è la disposizione standard</b>: due camere, bagno, cucina living. Può cambiare in base alla casa e alle tue esigenze: scrivicelo nel messaggio finale e la definiamo insieme.</p></section>
+<section class="step" data-step="6"><h2>Le finiture interne</h2>
   <h3>Rivestimento del bagno</h3>${sw('bath', BATHS)}
   <h3>Ante della cucina</h3>${sw('ante', ANTES)}
   <h3>Piano di lavoro</h3>${sw('top', TOPS)}
   <h3>Pareti interne <small>simulazione</small></h3>${sw('wall', WALLS, 'color')}
   <p class="note">Le pareti interne sono bianche di serie: le altre tinte sono una simulazione, da verificare in showroom.</p></section>
-<section class="step" data-step="7" id="optional"><p class="kicker">08 · Optional</p><h2>Gli optional</h2>
+<section class="step" data-step="7" id="optional"><h2>Gli optional</h2>
   <div class="optl">${OPTIONALS.map(o => `<label class="oo"><input type="checkbox" value="${o.id}" ${S.opts.includes(o.id) ? 'checked' : ''}><span class="oo-img">${o.img ? pic(o.img, '', { sizes: '200px' }) : `<span class="oo-ill">${icon(o.id === 'climatizzazione' ? 'ac' : 'bulb')}</span>`}</span><span class="oo-t"><b>${o.t}</b><small>${o.d}${o.model ? ' <em>Visibile sul modello 3D</em>' : ''}</small></span><i class="oo-check"></i></label>`).join('')}</div>
   <div class="lightctl"><h3>Atmosfera luci interne</h3><div class="opts color" data-group="light">${[['calda', 'Calda', '#ffd6a8'], ['neutra', 'Neutra', '#fff1e0'], ['fredda', 'Fredda', '#e6f0ff']].map(([id, t, c]) => `<button class="opt" data-v="${id}" aria-checked="${S.light === id}"><i style="background:${c}"></i><span><b>${t}</b></span></button>`).join('')}</div></div>
   <p class="note">Gli optional comportano un costo aggiuntivo, definito nel preventivo. Nessun prezzo degli optional viene mostrato qui.</p></section>
-<section class="step" data-step="8" id="riepilogo"><p class="kicker">09 · Riepilogo</p><h2>La tua Oplà</h2>
+<section class="step" data-step="8" id="riepilogo"><h2>La tua Oplà</h2>
   <figure class="snap" id="snap"><span class="tag">Anteprima della tua configurazione · render 3D</span></figure>
   <dl class="sum" id="sum"></dl>
   <div class="conds"><p class="mono">Condizioni commerciali</p><p><b>${PRICE.from}*</b> per Oplà 37 m², modello di riferimento.</p><p>*${PRICE.note} Consegna prevista 4–5 mesi dall’ordine. Il prezzo finale si determina con un preventivo personalizzato.</p></div>
   <div class="sum-act">
-    <button class="chip" id="act-save">${icon('cube')}Salvata</button><button class="chip" id="act-print">Stampa</button><button class="chip" id="act-pdf">${icon('pdf')}Scarica PDF</button><button class="chip" id="act-share">Condividi link</button>
+    <button class="chip" id="act-save">${icon('cube')}Salva</button><button class="chip" id="act-print">Stampa</button><button class="chip" id="act-pdf">${icon('pdf')}Scarica PDF</button><button class="chip" id="act-share">Condividi link</button><button class="chip" id="act-reset">Ricomincia</button>
   </div>
   <div class="quote" id="invia">
     <p class="mono q-k">Ultimo passo</p>
@@ -122,15 +124,21 @@ let stage = null, mod = null;
     window.__stage = stage;
     const slot = $('#slot-cfg');
     stage.attach(slot, { controls: true, autoRotate: !reduced, camera: extCam(), target: [0, 1.1, 0], minDistance: 6, maxDistance: 26 });
-    stage.setVisible(true);
+    stage.setVisible(true); await stage.setScenery(true); stage.setEnv('giorno');
     new IntersectionObserver(([e]) => stage.setVisible(e.isIntersecting)).observe(slot);
     applyAll(); setupAR();
     stage.on('interact', () => { if (mode === 'interior') $('#view-hint').classList.add('gone'); });
     render(); // re-apply current step view
-  } catch (e) { console.warn('3D non disponibile', e); $('#cfg-notice').hidden = false; $('#cfg-notice').textContent = 'Il modello 3D non è supportato da questo dispositivo: le scelte restano comunque salvate nel riepilogo.'; }
+  } catch (e) { console.warn('3D non disponibile', e); no3d(); }
 })();
+// senza 3D: fotografie di prodotto e render, il configuratore resta completo
+let flat = false;
+function no3d() {
+  flat = true; document.body.classList.add('no3d'); $('#cfg-notice').hidden = false; $('#cfg-notice').textContent = 'Su questo dispositivo ti mostriamo le fotografie al posto del modello 3D. Tutte le scelte funzionano e vengono salvate.'; setTimeout(() => $('#cfg-notice').hidden = true, 9000); flatImg();
+}
+function flatImg() { if (!flat) return; const id = STEPS[step][0], f = $('#slot-cfg .fallback'), n = id === 'pavimenti' ? 'real-living' : id === 'interni' ? 'real-kitchen2' : id === 'layout' ? 'real-entry' : S.version === 'luxury' ? 'ver-luxury' : 'ver-standard'; if (f.dataset.n !== n) { f.dataset.n = n; f.innerHTML = pic(n, 'Oplà', { sizes: '70vw', priority: true }); } }
 function applyAll() {
-  if (!stage) return;
+  flatImg(); if (!stage) return;
   stage.setVersion(S.version).then(() => {
     stage.setLook({ frame: S.frame, clad: S.clad, floor: S.floor, wall: S.wall, ante: S.ante, top: S.top, bath: S.bath });
     stage.setOptionals(S.opts);
@@ -159,7 +167,7 @@ function goRoom(id, dur = 1.3) {
   stage.goRoom(r.cam, dur);
 }
 $$('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
-function setMoodUI(m) { $$('[data-mood]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mood === m)); document.body.classList.remove('mood-giorno', 'mood-tramonto', 'mood-sera'); document.body.classList.add('mood-' + m); stage && stage.setMood(m); }
+function setMoodUI(m) { $$('[data-mood]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mood === m)); document.body.classList.remove('mood-giorno', 'mood-tramonto', 'mood-sera'); document.body.classList.add('mood-' + m); if (stage) { stage.setMood(m); stage.setEnv(m); } }
 $$('[data-mood]').forEach(b => b.addEventListener('click', () => setMoodUI(b.dataset.mood)));
 let rotOn = !reduced;
 $('#cfg-rot').setAttribute('aria-pressed', rotOn);
@@ -190,6 +198,7 @@ $('#nav-quote').addEventListener('click', e => { e.preventDefault(); go(8); });
 function render(user) {
   $$('.step', host).forEach(s => s.classList.toggle('on', +s.dataset.step === step));
   $$('button', prog).forEach((b, i) => { b.setAttribute('aria-current', i === step ? 'step' : 'false'); b.classList.toggle('done', i < step); });
+  $('#cfg-now').innerHTML = `<b>${STEPS[step][1]}</b> <span>${step + 1} di ${STEPS.length}</span>`;
   const last = step === STEPS.length - 1;
   $('.cfg-foot').classList.toggle('last', last);
   $('#prev').disabled = step === 0;
@@ -206,7 +215,7 @@ function render(user) {
     if (id === 'riepilogo') setTimeout(snap, mode === 'interior' ? 1400 : 300);
   }
   if (id === 'riepilogo') { renderSummary(); track('configuration_complete', summary()); }
-  sizeNote();
+  sizeNote(); flatImg();
 }
 
 // ---------------- option handling
@@ -214,7 +223,7 @@ host.addEventListener('click', e => {
   const b = e.target.closest('[data-v]'); if (!b) return;
   const g = b.closest('[data-group]'); if (!g) return;
   const k = g.dataset.group;
-  S[k] = b.dataset.v;
+  S[k] = b.dataset.v; Sound.pick([...b.parentElement.children].indexOf(b));
   $$(`[data-group="${k}"] [data-v]`, host).forEach(x => x.setAttribute('aria-checked', x.dataset.v === S[k]));
   if (k === 'version') { Object.assign(S, VD[S.version]); repaint(['frame', 'clad']); track('version_select', { version: S.version, from: 'configuratore' }); setupAR(); }
   if (k === 'bath' && stage && mode === 'interior') goRoom('bagno');
@@ -266,29 +275,42 @@ function renderSummary() {
 }
 $('#q-wa').addEventListener('click', () => track('whatsapp_click', { from: 'configuratore' }));
 $('#act-save').addEventListener('click', () => { persist(); toast('Configurazione salvata su questo dispositivo.'); });
+$('#act-reset').addEventListener('click', () => { if (confirm('Vuoi cancellare le scelte e ricominciare da capo?')) { saveConfig({}); location.href = location.pathname; } });
 $('#act-print').addEventListener('click', () => { document.body.classList.add('printing'); window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); });
 $('#act-share').addEventListener('click', async () => {
   const url = shareUrl();
   try { if (navigator.share) await navigator.share({ title: 'La mia Oplà', text: 'Guarda la mia configurazione Oplà', url }); else { await navigator.clipboard.writeText(url); toast('Link copiato: incollalo dove vuoi.'); } }
   catch (e) { try { await navigator.clipboard.writeText(url); toast('Link copiato.'); } catch (x) { prompt('Copia il link della tua configurazione:', url); } }
 });
+const raster = (src, w, h, bg = '#fff', fit = 'cover') => new Promise(r => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, w, h); const iw = im.naturalWidth || w, ih = im.naturalHeight || h, k = fit === 'cover' ? Math.max(w / iw, h / ih) : Math.min(w / iw, h / ih); x.drawImage(im, (w - iw * k) / 2, (h - ih * k) / 2, iw * k, ih * k); try { r(c.toDataURL('image/jpeg', .86)); } catch (e) { r(null); } }; im.onerror = () => r(null); im.src = src; });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function interiorShot() { if (!stage) return raster(imgUrl('real-living'), 1400, 900); const was = mode; await setMode('interior', 'living'); await wait(700); const u = stage.snapshot(1400, 900); if (was === 'exterior') { await setMode('exterior'); } return u; }
 $('#act-pdf').addEventListener('click', async () => {
-  const b = $('#act-pdf'); b.disabled = true;
+  const b = $('#act-pdf'); b.disabled = true; const lab = b.innerHTML; b.textContent = 'Preparo la brochure…';
   try {
-    const { jsPDF } = await import('jspdf');
-    const doc = new jsPDF({ unit: 'mm', format: 'a4' }); const s = summary();
-    doc.setFillColor(10, 11, 13); doc.rect(0, 0, 210, 28, 'F');
-    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.text('Oplà – La mia configurazione', 14, 18);
-    if (snapUrl) doc.addImage(snapUrl, 'JPEG', 14, 34, 182, 117);
-    let y = snapUrl ? 160 : 40; doc.setTextColor(20, 22, 26); doc.setFontSize(11);
-    [['Modello', s.modelloLabel], ['Versione', s.versioneLabel], ['Struttura', s.struttura], ['Rivestimento esterno', s.rivestimento], ['Pavimento', s.pavimento], ['Distribuzione', s.layout], ['Bagno', s.bagno], ['Cucina', `Ante ${s.ante}, piano ${s.piano}`], ['Pareti interne', s.pareti], ['Optional', s.optional]]
-      .forEach(([k, v]) => { doc.setFont('helvetica', 'bold'); doc.text(k, 14, y); doc.setFont('helvetica', 'normal'); doc.text(doc.splitTextToSize(String(v), 120), 70, y); y += 7 * Math.max(1, doc.splitTextToSize(String(v), 120).length); });
-    y += 4; doc.setFont('helvetica', 'bold'); doc.text(PRICE.from + '* (Oplà 37 m²)', 14, y); y += 6;
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(doc.splitTextToSize('*' + PRICE.note + ' Consegna prevista 4–5 mesi dall’ordine. Immagine 3D illustrativa.', 182), 14, y);
-    doc.setFontSize(10); doc.text('Bosello Centro Expò Casa · Via Croce, 96010 Melilli (SR) · +39 0931 744090 · WhatsApp +39 335 652 9853', 14, 285);
-    doc.save('Opla_configurazione.pdf'); track('configuration_pdf');
-  } catch (e) { toast('Non è stato possibile creare il PDF: usa “Stampa” e scegli “Salva come PDF”.'); }
-  b.disabled = false;
+    const { jsPDF } = await import('jspdf'); const s = summary(), doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+    const T = (t, x, y, z, o = {}) => { doc.setFont('helvetica', o.b ? 'bold' : 'normal'); doc.setFontSize(z); doc.setTextColor(...(o.c || [16, 17, 20])); const l = o.w ? doc.splitTextToSize(String(t), o.w) : [String(t)]; doc.text(l, x, y, { align: o.a || 'left', lineHeightFactor: o.lh || 1.35 }); return l.length; };
+    const ext = snapUrl || await raster(imgUrl(S.version === 'luxury' ? 'ver-luxury' : 'ver-standard'), 1400, 900), inn = await interiorShot(), cover = await raster(ROOT + 'film/poster.webp', 1260, 1782), logo = await raster(ROOT + 'img/opla_color_hi.png', 720, 312, '#fff', 'contain');
+    // copertina
+    if (cover) doc.addImage(cover, 'JPEG', 0, 0, 210, 297); doc.setFillColor(16, 17, 20); doc.rect(0, 214, 210, 83, 'F');
+    T('La tua Oplà', 16, 244, 44, { c: [255, 255, 255] }); T(`${s.modelloLabel} · ${s.versioneLabel}`, 16, 256, 15, { c: [255, 255, 255] }); T(new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }), 16, 266, 11, { c: [180, 154, 124] }); T('Ambientazione illustrativa creata digitalmente dalla foto del prodotto', 16, 288, 8, { c: [150, 150, 150] });
+    // esterno
+    doc.addPage(); if (ext) doc.addImage(ext, 'JPEG', 0, 0, 210, 135); T('Fuori', 16, 156, 26); let y = 168;
+    const sw = async (l, v, img, col) => { if (col) { const h = col.slice(1).match(/../g).map(x => parseInt(x, 16)); doc.setFillColor(...h); doc.setDrawColor(200); doc.rect(16, y - 5, 26, 17, 'FD'); } else { const d = await raster(img, 260, 170); d && doc.addImage(d, 'JPEG', 16, y - 5, 26, 17); } T(l, 48, y + 1, 9.5, { c: [110, 110, 110] }); T(v, 48, y + 8, 13, { b: 1, w: 140 }); y += 23; };
+    const tx = (arr, id) => { const o = arr.find(x => x.id === id) || CLAD_EXTRA.find(x => x.id === id); return o.tex ? ROOT + 'models/tex/' + o.tex + '.webp' : imgUrl(o.img); };
+    await sw('Struttura', s.struttura, null, FRAMES.find(x => x.id === S.frame).c); await sw('Rivestimento esterno', s.rivestimento, tx(CLADS, S.clad));
+    T('Optional', 16, y + 2, 9.5, { c: [110, 110, 110] }); T(s.optional, 16, y + 9, 13, { b: 1, w: 178 });
+    // interno
+    doc.addPage(); if (inn) doc.addImage(inn, 'JPEG', 0, 0, 210, 135); T('Dentro', 16, 156, 26); y = 168;
+    await sw('Pavimento', s.pavimento, tx(FLOORS, S.floor)); await sw('Bagno', s.bagno, tx(BATHS, S.bath)); await sw('Ante cucina', s.ante, tx(ANTES, S.ante)); await sw('Piano di lavoro', s.piano, tx(TOPS, S.top)); await sw('Pareti interne (simulazione)', s.pareti, null, WALLS.find(x => x.id === S.wall).c);
+    // pianta e condizioni
+    doc.addPage(); T('Pianta e condizioni', 16, 26, 26); const pl = await raster('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(planSvg.replace(/width="[^"]*" height="[^"]*"/, 'width="1300" height="1416"')), 1300, 1416, '#fff', 'contain'); if (pl) doc.addImage(pl, 'JPEG', 38, 34, 134, 146);
+    T('Disposizione standard, può cambiare in base alla casa. Quote in millimetri.', 105, 187, 9.5, { a: 'center', c: [110, 110, 110] }); T(PRICE.from + '*', 16, 203, 18, { b: 1 }); T('Oplà 37 m², modello di riferimento. *' + PRICE.note + ' Consegna prevista 4–5 mesi dall’ordine. Immagini 3D illustrative, arredi non inclusi. Installazione subordinata a normative e autorizzazioni applicabili.', 16, 211, 9.5, { w: 178, c: [80, 80, 80] });
+    if (logo) doc.addImage(logo, 'JPEG', 16, 242, 48, 20.8); T('Bosello Centro Expò Casa', 74, 248, 12, { b: 1 }); T('Via Croce, 96010 Melilli (SR)\n+39 0931 744090 · WhatsApp +39 335 652 9853\nalessandro.bosello@oasibosello.it · www.oplacasa.it', 74, 254, 10, { w: 120 });
+    doc.setTextColor(35, 72, 122); doc.setFontSize(11); doc.textWithLink('Riapri e modifica la tua configurazione online', 16, 280, { url: shareUrl() });
+    doc.save('Opla_la_mia_configurazione.pdf'); track('configuration_pdf');
+  } catch (e) { console.warn(e); toast('Non è stato possibile creare il PDF: usa “Stampa” e scegli “Salva come PDF”.'); }
+  b.disabled = false; b.innerHTML = lab;
 });
 $('#q-form').innerHTML = leadFormHTML({ id: 'lead-cfg', withModel: false, submit: 'Invia la mia configurazione',
   ok: '<span class="ok-ic">✓</span><h3>Configurazione ricevuta!</h3><p>Grazie: abbiamo ricevuto la tua Oplà con tutte le scelte. <b>Ti ricontatteremo al più presto</b> con il preventivo personalizzato.</p>' });
@@ -296,4 +318,5 @@ initLeadForm($('#lead-cfg'), () => summary());
 let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); }
 
 render(false);
+if (saved.state && !q.get('c')) { toast('Abbiamo ripreso la tua configurazione.'); }
 persist();
