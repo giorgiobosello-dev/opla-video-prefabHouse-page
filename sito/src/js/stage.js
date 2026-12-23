@@ -118,7 +118,7 @@ export class Stage {
     const pm = new THREE.PMREMGenerator(this.renderer);
     try {
       const hdr = await new HDRLoader().loadAsync(ROOT + 'models/env.hdr');
-      this.scene.environment = pm.fromEquirectangular(hdr).texture; hdr.dispose();
+      this.scene.environment = this.baseEnv = pm.fromEquirectangular(hdr).texture; hdr.dispose();
     } catch (e) { /* fall back to plain lights */ }
     this.scene.environmentIntensity = 0.45;
     this.loader = new GLTFLoader(); this.loader.setMeshoptDecoder(MeshoptDecoder);
@@ -422,8 +422,8 @@ export class Stage {
   async setEnv(k) {
     const f = { giorno: 'giorno', tramonto: 'tramonto', sera: 'notte' }[k]; if (!f) return; this.envs = this.envs || {};
     if (!this.envs[f]) { try { const t = await new HDRLoader().loadAsync(ROOT + `models/env/${f}.hdr`); const pm = new THREE.PMREMGenerator(this.renderer); this.envs[f] = pm.fromEquirectangular(t).texture; t.dispose(); } catch (e) { return; } }
-    if ({ giorno: 'giorno', tramonto: 'tramonto', sera: 'notte' }[this.mood] !== f) return; this.scene.environment = this.envs[f];
-    if (this.mode !== 'interior') this.scene.environmentIntensity = { giorno: .5, tramonto: .55, notte: .45 }[f]; this.dirty = true;
+    if ({ giorno: 'giorno', tramonto: 'tramonto', sera: 'notte' }[this.mood] !== f) return; if (this.mode === 'interior') return; this.scene.environment = this.envs[f];
+    if (this.mode !== 'interior') this.scene.environmentIntensity = { giorno: .36, tramonto: .55, notte: .45 }[f]; this.dirty = true;
   }
   async setScenery(on) {
     if (on && !this.pav) {
@@ -456,15 +456,16 @@ export class Stage {
       this.camera.fov = 72; this.camera.near = 0.03; this.camera.updateProjectionMatrix();
       // interior profile: neutral tone mapping keeps colours true (no bleached whites), softer fill light,
       // sunlight entering from the windows gives contrast and depth
-      this.renderer.toneMapping = THREE.NeutralToneMapping; this.renderer.toneMappingExposure = 0.86;
-      this.scene.environmentIntensity = 0.32; this.hemi.intensity = 0.16;
+      this.renderer.toneMapping = THREE.NeutralToneMapping; this.renderer.toneMappingExposure = 0.9;
+      if (this.baseEnv) this.scene.environment = this.baseEnv;
+      this.scene.environmentIntensity = 0.33; this.hemi.intensity = 0.17;
       this.sun.intensity = this.mood === 'sera' ? 0 : 2.4;
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.maxDpr)); this.resize();
       this._interiorLights(true);
     } else if (this._ext) {
       c.minDistance = this._ext.min; c.maxDistance = this._ext.max; c.minPolarAngle = this._ext.minP; c.maxPolarAngle = this._ext.maxP; c.rotateSpeed = this._ext.rs; c.enableZoom = true;
       this.camera.near = 0.1; this.resize();
-      this.setMood(this.mood);
+      this.setMood(this.mood); if (this.envs) this.setEnv(this.mood);
     }
     this.dirty = true;
   }

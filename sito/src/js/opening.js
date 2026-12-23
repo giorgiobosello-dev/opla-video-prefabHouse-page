@@ -38,14 +38,14 @@ export async function initOpening(sec) {
     return [x * dpr, y * dpr, w * dpr, h * dpr];
   }
   function draw() {
-    const q = clamp((p - .06) / .47), fi = q * (N - 1), i0 = Math.floor(fi), k = fi - i0, z = 1 + .05 * ss(p, 0, .8), [x, y, w, h] = rect(z);
+    const q = clamp((p - .06) / .47), i0 = Math.round(q * (N - 1)), z = 1 + .05 * ss(p, 0, .8), [x, y, w, h] = rect(z);
     cx.globalAlpha = 1; cx.fillStyle = '#101114'; cx.fillRect(0, 0, cv.width, cv.height); cx.imageSmoothingQuality = 'high';
     const full = im => im && cx.drawImage(im, x, y, w, h), crop = im => im && cx.drawImage(im, x + meta.crop[0] * w, y + meta.crop[1] * h, meta.crop[2] * w, meta.crop[3] * h);
     const eK = E ? clamp((p - .80) / .17) : 0;
-    if (eK > 0 && near(G, 0)) { const gi = eK * (E - 1), g0 = Math.floor(gi), gk = gi - g0; full(near(G, g0)); if (gk > .02 && G[g0 + 1]) { cx.globalAlpha = gk; full(G[g0 + 1]); cx.globalAlpha = 1; } const m = 1 - ss(p, .80, .815); if (m > 0 && S.notte) { cx.globalAlpha = m; full(S.notte); cx.globalAlpha = 1; } }
+    if (eK > 0 && near(G, 0)) { full(near(G, Math.round(eK * (E - 1)))); const m = 1 - ss(p, .80, .815); if (m > 0 && S.notte) { cx.globalAlpha = m; full(S.notte); cx.globalAlpha = 1; } }
     else {
       const b1 = S.tramonto ? ss(p, .545, .625) : 0, b2 = S.notte ? ss(p, .665, .765) : 0;
-      if (b2 < 1) { if (b1 < 1) { full(S.plate); crop(near(F, i0)); if (k > .02 && F[i0 + 1]) { cx.globalAlpha = k; crop(F[i0 + 1]); cx.globalAlpha = 1; } } if (b1 > 0) { cx.globalAlpha = b1; full(S.tramonto); cx.globalAlpha = 1; } }
+      if (b2 < 1) { if (b1 < 1) { full(S.plate); crop(near(F, i0)); } if (b1 > 0) { cx.globalAlpha = b1; full(S.tramonto); cx.globalAlpha = 1; } }
       if (b2 > 0) { cx.globalAlpha = b2; full(S.notte); cx.globalAlpha = 1; }
     }
     if (W / H < 1) { // sfuma la banda fotografica nel fondo
@@ -64,7 +64,7 @@ export async function initOpening(sec) {
   function read() { pt = clamp(-sec.getBoundingClientRect().top / Math.max(1, total())); }
   let tw = null; function go(to, ms, done) { const a = pt, t0 = performance.now(), base = topOf(), T = total(); if (reduced) { scrollTo(0, base + to * T); return done && done(); } tw = { stop: false }; const me = tw; const f = n => { if (me.stop) return; const k = clamp((n - t0) / ms), e = ms > 5000 ? k : k * k * (3 - 2 * k); scrollTo({ top: base + (a + (to - a) * e) * T, behavior: 'instant' }); if (k < 1) requestAnimationFrame(f); else { tw = null; done && done(); } }; requestAnimationFrame(f); }
   function stop() { if (tw) tw.stop = true; tw = null; btn.classList.remove('on'); $('.op-pl', btn).textContent = 'Guarda l’apertura'; }
-  btn.addEventListener('click', () => { if (tw) return stop(); read(); btn.classList.add('on'); $('.op-pl', btn).textContent = 'Ferma'; track('opening_play'); const from = pt > .97 ? 0 : pt; if (pt > .97) scrollTo({ top: topOf(), behavior: 'instant' }); pt = from; go(1, 19000 * (1 - from), stop); });
+  btn.addEventListener('click', () => { if (tw) return stop(); read(); btn.classList.add('on'); $('.op-pl', btn).textContent = 'Ferma'; track('opening_play'); const from = pt > .97 ? 0 : pt; if (pt > .97) scrollTo({ top: topOf(), behavior: 'instant' }); pt = from; go(1, 16500 * (1 - from), stop); });
   ['wheel', 'touchstart', 'keydown'].forEach(e => addEventListener(e, ev => { if (tw && !(ev.target.closest && ev.target.closest('.op-play, .op-dots'))) stop(); }, { passive: true }));
   let run = false; function loop() {
     if (!vis) { run = false; Sound.mech(0); return; } run = true; read();

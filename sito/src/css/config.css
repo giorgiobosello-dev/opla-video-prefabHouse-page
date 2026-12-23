@@ -138,3 +138,5 @@ html:has(.cfg-page) { overflow-x: clip; }
 @media (max-width: 900px) { .cfg-nav .wrap { gap: 16px; } }
 
 .cfg-stage .fallback, .cfg-stage .fallback picture { height: 100%; } .cfg-stage .fallback img { width: 100%; height: 100%; }
+
+@media (max-width: 1320px) { .cfg-nav .wrap { align-items: center; } .cfg-progress { align-self: center; margin: 22px 0 0; } .cfg-now { align-self: center; margin: 0 0 22px; } .cfg-progress button { padding: 8px 0; } }

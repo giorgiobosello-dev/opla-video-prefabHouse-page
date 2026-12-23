@@ -112,7 +112,7 @@ host.innerHTML = `
 function extCam() {
   const el = $('#slot-cfg'), a = el.clientWidth / Math.max(1, el.clientHeight);
   const k = a >= 1.45 ? 1 : a >= 1 ? 1 + (1.45 - a) * 0.7 : a >= 0.75 ? 1.32 : 1.15;
-  return [-10.5 * k, 3.4 * k + 0.4, -9 * k];
+  return [-11.2 * k, 1.9 * k + 0.3, 8.6 * k];
 }
 let stage = null, mod = null;
 (async () => {

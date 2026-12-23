@@ -35,6 +35,10 @@ if (!reduced && !(navigator.connection && navigator.connection.saveData)) {
   if (document.readyState === 'complete') setSrc(); else { addEventListener('load', setSrc, { once: true }); setTimeout(setSrc, 1200); }
 }
 initOpening($('#apertura'));
+{ // nelle scene a tutto schermo la barra dei contatti si fa da parte (il pulsante resta nel menu)
+  const cov = new Set(), io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? cov.add(e.target) : cov.delete(e.target)); document.body.classList.toggle('scene', cov.size > 0); }, { rootMargin: '-49% 0px -49% 0px' });
+  ['#apertura', '#ambienti'].forEach(k => io.observe($(k)));
+}
 initAmbienti($('#ambi'));
 
 // ---------- WhatsApp links
